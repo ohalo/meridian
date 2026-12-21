@@ -1,0 +1,219 @@
+# 项目名=checkout 目录名（compose 规范，刻意不加顶层 name:）——卷名带项目前缀，
+# 改项目名=另起空栈，旧卷不会自动挂过来（=数据看着像丢了）。要先改目录名，必须
+# 先把卷数据搬到新名下再 up。镜像名一律显式 image:，容器/卷/网络名由项目名派生，
+# 运维脚本一律经 `docker compose ps -q <svc>` 动态解析，不写死派生名。
+services:
+  mariadb:
+    image: mariadb:11.2
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-meridian_root_pass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-meridian}
+      MYSQL_USER: ${MYSQL_USER:-meridian_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-meridian_pass}
+      # MYSQL_EXTRA_DATABASE: not needed, all tables in meridian
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./backtest/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db-init:
+    image: mariadb:11.2
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:-meridian_root_pass}
+    volumes:
+      - ./backtest/db/init.sql:/init.sql:ro
+    command: >
+      sh -c "
+      mariadb
+      --host=mariadb
+      --port=3306
+      --user=root
+      ${MYSQL_DATABASE:-meridian}
+      < /init.sql
+      "
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backtest
+    image: meridian-backend
+    environment:
+      CONFIG_ENV: production
+      # 登录鉴权开关：默认 false = 单人本地系统免登录（自动管理员），
+      # 安全边界 = 前端/后端仅绑定 127.0.0.1；true 恢复 JWT 登录鉴权
+      AUTH_ENABLED: ${AUTH_ENABLED:-false}
+      # 留空 = 自动生成并持久化到 ~/.meridian/secret_key（跨 worker 复用）；
+      # 在 .env 设置可固定密钥
+      SECRET_KEY: ${SECRET_KEY:-}
+      # 密钥持久化路径覆盖：留空 = 回落默认 ~/.meridian/secret_key
+      # （config.py 对空串 falsy 回落，传空安全）
+      SECRET_KEY_FILE: ${SECRET_KEY_FILE:-}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-24}
+      LOCAL_AUTH_MOBILE: ${LOCAL_AUTH_MOBILE:-admin}
+      LOCAL_AUTH_PASSWORD: ${LOCAL_AUTH_PASSWORD:-pass123456}
+      LOCAL_AUTH_PASSWORD_HASH: ${LOCAL_AUTH_PASSWORD_HASH:-}
+      LOCAL_AUTH_USER_ID: ${LOCAL_AUTH_USER_ID:-1}
+      LOCAL_AUTH_IS_ADMIN: ${LOCAL_AUTH_IS_ADMIN:-true}
+      RQALPHA_BUNDLE_PATH: /data/rqalpha/bundle
+      RQALPHA_BUNDLE_BOOTSTRAP: ${RQALPHA_BUNDLE_BOOTSTRAP:-1}
+      RQALPHA_BUNDLE_CRON: "${RQALPHA_BUNDLE_CRON:-0 3 1 * *}"
+      # bundle 下载地址覆盖（docker-entrypoint.sh 直读）：URL 留空 = 按
+      # BASE 逐月探测默认源（空串安全）；BASE 空串会禁掉探测，故给与
+      # 代码同款的默认值而非留空
+      RQALPHA_BUNDLE_URL: ${RQALPHA_BUNDLE_URL:-}
+      RQALPHA_BUNDLE_URL_BASE: ${RQALPHA_BUNDLE_URL_BASE:-http://bundle.assets.ricequant.com/bundles_v4}
+      BACKTEST_BASE_DIR: /data/backtest
+      BACKTEST_RENAME_DB_PATH: /data/backtest/backtest_meta.sqlite3
+      RESEARCH_NOTEBOOK_ROOT_DIR: /data/notebooks
+      RESEARCH_NOTEBOOK_PROXY_BASE: /jupyter
+      RESEARCH_NOTEBOOK_API_BASE: http://jupyter:8888/jupyter
+      RESEARCH_NOTEBOOK_API_TOKEN: ${JUPYTER_TOKEN:-}
+      RESEARCH_PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      # Database configuration (default: sqlite, set to mariadb to enable)
+      DB_TYPE: ${DB_TYPE:-mariadb}
+      DB_HOST: ${DB_HOST:-mariadb}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-meridian}
+      DB_USER: ${DB_USER:-meridian_user}
+      DB_PASSWORD: ${DB_PASSWORD:-meridian_pass}
+      DB_TABLE: ${DB_TABLE:-dbbardata}
+      US_EQUITY_DB_HOST: ${US_EQUITY_DB_HOST:-mariadb}
+      US_EQUITY_DB_PORT: ${US_EQUITY_DB_PORT:-3306}
+      US_EQUITY_DB_USER: ${US_EQUITY_DB_USER:-root}
+      US_EQUITY_DB_PASSWORD: ${US_EQUITY_DB_PASSWORD:-${MYSQL_ROOT_PASSWORD:-meridian_root_pass}}
+      US_EQUITY_DB_NAME: ${US_EQUITY_DB_NAME:-us_equity}
+      US_EQUITY_DB_TABLE: ${US_EQUITY_DB_TABLE:-tb_us_equity_1d}
+      US_EQUITY_DATA_DIR: /data/backtest/us_equity
+      US_EQUITY_SYMBOLS: ${US_EQUITY_SYMBOLS:-QQQ,TQQQ,VOO}
+      # vibe-trading 集成与内嵌 agent MCP 回环（留空 = 用代码内默认值；
+      # vibe 在容器外/他机时需显式设置实际地址）
+      VIBE_API_BASE: ${VIBE_API_BASE:-}
+      VIBE_API_KEY: ${VIBE_API_KEY:-}
+      # 内部写端点（/api/internal）token：留空 = 用
+      # <BACKTEST_BASE_DIR>/vibe_service_token（首次调用自动生成 0600，
+      # 落 backtest_data 卷跨重建保留；internal_api.py 空串走该回落，安全）
+      VIBE_SERVICE_TOKEN: ${VIBE_SERVICE_TOKEN:-}
+      # 默认值与代码一致（mcp_server.py 用 os.environ.get 直读，空串会
+      # 覆盖默认值导致回环调用失效，故这里必须给同款默认而非留空）
+      # backend 与 jupyter 同批重建重启，变量名与头名同批改，无跨版本窗口
+      MERIDIAN_API_BASE: ${MERIDIAN_API_BASE:-http://127.0.0.1:54321}
+      # 内嵌 agent 运维键（留空 = 用 app/agent/runner.py 默认值）
+      AGENT_TASK_TIMEOUT_SEC: ${AGENT_TASK_TIMEOUT_SEC:-}
+      AGENT_CWD_ALLOWED_ROOTS: ${AGENT_CWD_ALLOWED_ROOTS:-}
+      # ---- 模拟实盘 Paper Trading（默认值与 app/config.py 逐字一致；
+      # .env 里设了即透传入容器）----
+      PAPER_TRADE_CRON: "${PAPER_TRADE_CRON:-30 15 * * 1-5}"
+      PAPER_CATCHUP_ON_STARTUP: ${PAPER_CATCHUP_ON_STARTUP:-true}
+      # 安全红线默认关：不显式设 true 不拉起任何盘中 runner
+      PAPER_INTRADAY_ENABLED: ${PAPER_INTRADAY_ENABLED:-false}
+      PAPER_INTRADAY_SUPERVISOR_INTERVAL: ${PAPER_INTRADAY_SUPERVISOR_INTERVAL:-60}
+      PAPER_SNAPSHOT_INTERVAL_SEC: ${PAPER_SNAPSHOT_INTERVAL_SEC:-5}
+      PAPER_RUNNER_HEARTBEAT_TIMEOUT: ${PAPER_RUNNER_HEARTBEAT_TIMEOUT:-90}
+      PAPER_CONSECUTIVE_ERROR_LIMIT: ${PAPER_CONSECUTIVE_ERROR_LIMIT:-20}
+      PAPER_MINUTE_RETENTION_DAYS: ${PAPER_MINUTE_RETENTION_DAYS:-5}
+      PAPER_TICK_HANDLE_BAR_INTERVAL_SEC: ${PAPER_TICK_HANDLE_BAR_INTERVAL_SEC:-60}
+      # ---- 批量回测语料目录 ----
+      # 代码默认是宿主 Windows 机路径（E:/...），容器内无意义；留空 =
+      # 不追加该允许根（用户路径仅限项目根子树，scan/run 须显式传
+      # source_dir）——容器内留空为预期，宿主路径无意义
+      BATCH_SOURCE_DIR: ${BATCH_SOURCE_DIR:-}
+    volumes:
+      - backtest_data:/data/backtest
+      - rqalpha_bundle:/data/rqalpha/bundle
+      - notebooks:/data/notebooks
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      jupyter:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      # 专用零依赖探针 /api/system/healthz（无鉴权/DB/网络/文件 IO）；
+      # 勿改回 bundle-status——ready 态缓存过期后会发远程 HEAD，
+      # NAS/离线部署会周期性超时误判 unhealthy。镜像内已装 curl
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:54321/api/system/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # 60s 宽限保护 gunicorn 冷启动（加载 rqalpha/pandas 等重依赖 +
+      # 建表/调度初始化）；bundle 下载为后台异步、不阻塞探针。
+      # 注：负载饱和时 healthz 可能瞬时超时误报，仅影响 docker compose ps
+      # 观感，不影响运行。
+      start_period: 60s
+
+  jupyter:
+    build:
+      context: ./backtest
+    image: meridian-jupyter
+    environment:
+      # 硬失败由下方 command 的 ${JUPYTER_TOKEN:?...} 负责（compose 对
+      # 整个文件做插值校验，任一 :? 已能拦住 up），env 段用 :- 避免
+      # 重复报错，正常路径下此处永远拿不到空值
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-}
+      RQALPHA_BUNDLE_BOOTSTRAP: "0"
+      RQALPHA_BUNDLE_CRON: "off"
+      DB_TYPE: ${DB_TYPE:-mariadb}
+      DB_HOST: ${DB_HOST:-mariadb}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-meridian}
+      DB_USER: ${DB_USER:-meridian_user}
+      DB_PASSWORD: ${DB_PASSWORD:-meridian_pass}
+      DB_TABLE: ${DB_TABLE:-dbbardata}
+    # token 用 compose 必填插值：JUPYTER_TOKEN 未设置/为空时 up 直接失败，
+    # 杜绝"空 token = Jupyter 无鉴权"。--allow-root 保留：镜像本身以 root
+    # 运行，改非 root 用户属更大工程（另行排期）。经 nginx 同源代理访问，
+    # 无需通配 CORS（原 allow_origin=* / allow_credentials 已移除）。
+    command: >
+      jupyter lab --ip=0.0.0.0 --port=8888 --no-browser
+      --allow-root
+      --ServerApp.base_url=/jupyter
+      --ServerApp.root_dir=/data/notebooks
+      --ServerApp.token=${JUPYTER_TOKEN:?JUPYTER_TOKEN 必填：在 .env 中设置，生成方式 openssl rand -hex 16}
+      --ServerApp.password=
+    volumes:
+      - rqalpha_bundle:/data/rqalpha/bundle
+      - notebooks:/data/notebooks
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8888/jupyter/api"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VUE_APP_API_BASE: ${VUE_APP_API_BASE:-}
+        VUE_APP_API_SERVER: ${VUE_APP_API_SERVER:-}
+    image: meridian-frontend
+    ports:
+      # 安全边界：默认只绑定 127.0.0.1（平台默认无登录鉴权，能连上端口=全权操作）。
+      # 需要局域网访问时显式改为 "${FRONTEND_PORT:-8088}:80" 或
+      # "0.0.0.0:${FRONTEND_PORT:-8088}:80" —— 0.0.0.0 = 本网段任意设备
+      # 全权操作（无鉴权），请确认风险后再改。
+      - "127.0.0.1:${FRONTEND_PORT:-8088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+      jupyter:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mariadb_data:
+  backtest_data:
+  rqalpha_bundle:
+  notebooks:

@@ -1,0 +1,61 @@
+{
+  "name": "meridian",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "serve": "NODE_NO_WARNINGS=1 node scripts/vue-cli-service-safe.js serve",
+    "build": "node scripts/vue-cli-service-safe.js build",
+    "lint": "node scripts/vue-cli-service-safe.js lint",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "^3.5.16",
+    "axios": "^1.7.9",
+    "chart.js": "^4.5.0",
+    "core-js": "^3.8.3",
+    "cors": "^2.8.5",
+    "dompurify": "^3.5.1",
+    "echarts": "^5.6.0",
+    "express": "^5.1.0",
+    "http-proxy-middleware": "^3.0.5",
+    "marked": "^15.0.12",
+    "vue": "^3.2.13",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.12.16",
+    "@babel/eslint-parser": "^7.12.16",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/cli-plugin-babel": "~5.0.0",
+    "@vue/cli-plugin-eslint": "~5.0.0",
+    "@vue/cli-service": "~5.0.0",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "^7.32.0",
+    "eslint-plugin-vue": "^8.0.3",
+    "jsdom": "^24.1.3",
+    "sharp": "^0.34.5",
+    "vite": "^5.4.19",
+    "vitest": "^1.6.1"
+  },
+  "eslintConfig": {
+    "root": true,
+    "env": {
+      "node": true
+    },
+    "extends": [
+      "plugin:vue/vue3-essential",
+      "eslint:recommended"
+    ],
+    "parserOptions": {
+      "parser": "@babel/eslint-parser"
+    },
+    "rules": {}
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ]
+}

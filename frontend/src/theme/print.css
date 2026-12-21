@@ -1,0 +1,112 @@
+/* 子午 Meridian · 打印样式表（W4 路 B）——除页面边距块外，其余规则一律只在打印媒体块内生效，屏显零影响。
+   加载顺序在 tokens.css / global.css 之后（main.js 的 import 由协调者添加），
+   令牌重赋值靠「同特异性、后来居上」覆盖 day/night 两套主题块。
+   红线自约：零裸 hex（颜色仅用 white/black/gray/transparent 命名色关键字）；
+   零新增令牌（只重赋值 tokens.css 既有名）；全文不出现屏显规则。 */
+
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  /* ① 令牌重赋值：浅底深字——组件零改动，经 var() 消费整体反相。
+     :root(0,1,0) 覆盖 day 块；html[data-theme](0,1,1) 与 night 块同特异性、靠源序取胜。
+     --canvas 刻意不重赋值：代码区是「canvas 底 / surface 字」配对，单改 canvas 会令代码白字白底，
+     代码区改在下方 .code-pre / .extra-pre 单独翻面；
+     语义色（accent/up/down/danger/warn/gold/on-accent）在 ①b 另起一块做「保色相加深」：
+     night 支它们是浅调（accent 约 85A9DE、danger 约 EF7B6B、down 约 4FB57F、warn 约 E3B341），
+     白纸上对比度只有 1.6~2.7，红涨绿跌的双通道会直接看不见——保留色相、只压明度。
+     （此处不写 前缀符号，本文件守门 spec 禁任何 十六进制前缀字符，见 printStyles.spec.js） */
+  :root,
+  html[data-theme] {
+    --surface: white;
+    --surface-2: white;
+    --ink: black;
+    --ink-2: black;
+    --ink-3: gray;
+    --hairline: gray;
+    --rule: black;
+    --accent-soft: white;
+    --overlay: transparent;
+  }
+
+  /* ①b 语义色「保色相加深」打印支：只压明度不换色相，红涨绿跌语义与主题无关地成立。
+     night 支原值是浅调（蓝/鲑红/绿/琥珀/金各一族），落白纸上会淡到看不见；
+     day 支本就够深，统一收到同一套命名色，打印结果与屏显主题无关（可复现）。
+     对比度（对 white 实算，均为命名色关键字，零裸 hex）：
+       midnightblue ≈17.9 · firebrick ≈5.9 · darkgreen ≈7.4 · saddlebrown ≈7.2 · sienna ≈5.1
+     series-1..4 不在此列：图表是 canvas 绘制，echarts 在 init 时读色，
+     打印期的令牌覆盖追不进已画好的位图——记档为不可达，不假装修。 */
+  :root,
+  html[data-theme] {
+    --accent: midnightblue;
+    --accent-hover: midnightblue;
+    --on-accent: white;
+    --danger: firebrick;
+    --danger-hover: firebrick;
+    --up: firebrick;      /* 涨=红（A 股约定），与屏显 --up/--danger 同源同色 */
+    --down: darkgreen;    /* 跌=绿 */
+    --warn: saddlebrown;
+    --gold: sienna;
+  }
+
+  /* ② 隐藏导航/操作噪音：目标组件 scoped 样式（class+data-v 属性，特异性 0,2,0）均声明了
+     display，本文件全局单类选择器（0,1,0）压不过，唯强制声明可稳胜（逐条注明理由）。 */
+  .masthead { display: none !important; } /* 理由：MastHead.vue 站段报头（含 mast-nav/mast-sub/mast-tools） */
+  .mast-tabs { display: none !important; } /* 理由：MarketData/Layout.vue 数据板块页签条 */
+  .sec-actions { display: none !important; } /* 理由：UnifiedReport.vue 操作区（刷新/日志/‹› 邻居钮） */
+  .export-row { display: none !important; } /* 理由：RunReport.vue 导出钮行，打印态为死控件 */
+  .tab-nav { display: none !important; } /* 理由：RunReport.vue 页内 tab 条，打印态为死控件 */
+  .copy-btn { display: none !important; } /* 理由：UnifiedReport.vue doc-meta 内运行时噪音（复制运行 ID 钮） */
+
+  /* ②b 反色材料翻面：屏显用「ink 底 + surface 字」做换材料徽标（paper 源徽、
+     已完成阶段圆点）。打印态 ink=黑/surface=白 → 整块实心黑，费墨且盖住字形；
+     改描边空心 + 深字，材料差仍由「是否填充」承载，色不独载语义。
+     **不用提升优先级的强制声明**：组件 scoped 选择器带 data-v 属性，特异性含一个 class 等价位，
+     这里以「类型选择器 + 多类」稳压它——span.source-badge.source-paper 为 (0,3,1)，
+     胜过 scoped 的 .source-paper[data-v] (0,2,0) 与 .source-badge.source-paper[data-v] (0,3,0)；
+     div.stage-stepper ... div.stage-dot 为 (0,4,1)，胜过 .stage-node.done .stage-dot[data-v] (0,4,0)。
+     靠特异性取胜而非强制提升——本文件的强制声明上限由 printStyles.spec.js 钉在 10 行，
+     新增覆盖一律先想特异性，别去挤那 10 行的额度。 */
+  span.source-badge.source-paper { /* UnifiedReport.vue 与 BacktestHistory.vue 的 paper 源徽 */
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  div.stage-stepper div.stage-node.done div.stage-dot { /* AgentTasks.vue 已完成阶段圆点 */
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* ③ 表格：去滚动裁剪（scoped 的 max-height/overflow 特异性更高，理由同上），行不跨页断裂 */
+  .ledger-wrap,
+  .metrics-wrap,
+  .matrix-wrap,
+  .code-pre,
+  .extra-pre {
+    max-height: none !important; /* 理由：scoped 滚动容器打印时裁掉溢出内容 */
+    overflow: visible !important; /* 理由：横向滚动在打印介质无意义且会裁切宽表 */
+  }
+
+  tr { break-inside: avoid; }
+
+  /* 代码/日志区：canvas 底 surface 字配对在令牌反相后会白字白底，翻回浅底深字令牌 */
+  .code-pre,
+  .extra-pre {
+    background: var(--surface) !important; /* 理由：scoped 配对样式特异性更高，canvas 底须翻浅 */
+    color: var(--ink) !important; /* 理由：同上，surface 字须翻深 */
+  }
+
+  /* 标题与后继不分离（报告页真实标题类：.fig-title / .extra-title；.doc-title 即 h2） */
+  h1, h2, h3,
+  .fig-title,
+  .extra-title { break-after: avoid; }
+
+  /* ④ 加载态/错误态/空态可打印且不跨页断裂 */
+  .report-state,
+  .fig-empty,
+  .tab-state,
+  .empty-block,
+  .error-block { break-inside: avoid; }
+}

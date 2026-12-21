@@ -1,0 +1,92 @@
+# Backend
+backtest/.env.wsgi
+backtest/.jupyter/
+backtest/.gunicorn/
+backtest/research/notebooks/
+backtest/.venv/
+backtest/__pycache__/
+backtest/*.py[cod]
+backtest/package-lock.json
+backtest/auth.sqlite3
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+frontend/.npm-cache/
+frontend/.local/
+frontend/build_log*.txt
+
+# Root env
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+._*
+.vscode/
+.idea/
+
+artifacts/
+outputs/
+# 锚定根级：无前导斜杠会让 git 按任意深度目录名匹配，曾吞掉 frontend/src/components/reports/（2026-12-19 审③ C-1）
+/reports/
+
+# 临时文件
+.bmad-state.json
+bmad.log
+
+# VnPy source archives (installed via Dockerfile)
+backtest/vnpy-*/
+backtest/vnpy_ctp/
+backtest/*.tar.gz
+
+.bmad-temp/
+.bmad-cache/
+*.bmad.log
+
+# =====================
+# Claude
+# =====================
+
+.claude
+.claude/cache/
+.claude/tmp/
+
+# BMAD output & config
+_bmad/
+_bmad-output/
+
+# =====================
+# 运行数据与本地环境（2026-12-14 补充）
+# =====================
+.venv/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# 本地运行数据与临时语料
+backtest/.local_storage/
+corpus/
+
+# vibe-trading 集成共享数据（导出产物，不入库）
+shared/
+
+# =====================
+# T6 死代码防再生（2026-12-17）
+# =====================
+# 备份残留（如 App.vue.back）
+*.back
+# frontend 根级临时页（如 temp_homepage.vue）
+/frontend/temp_*.vue
+# 仓库根级试验脚本目录/文件（如 celue20260727/）
+/celue*/
+/celue*.py
+
+# Visual companion mockups (brainstorming)
+.superpowers/

@@ -1,0 +1,84 @@
+/* 子午 Meridian · 设计令牌 —— 全站唯一颜色来源（spec §4.1） */
+
+:root {
+  --font-display: Georgia, 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+  /* W5 等宽收口：原 136 处裸 monospace 在此收口为单值令牌（不随主题变，与 --page-max 同区）；
+     等宽数字对齐靠 font-variant-numeric: tabular-nums，不靠字体名。 */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --fs-meta: 10px;
+  --fs-body: 12px;
+  --fs-lead: 14px;
+  --fs-title: 22px;
+  --fs-hero: 52px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 32px;
+  /* 弹窗视口安全边距（计划 3 换肤批消费：calc(100vw - var(--sp-6))，即两侧各留 24px） */
+  --sp-6: 48px;
+  --rule-w: 2px;
+  /* 计划 3 布局/圆角令牌（单值，不随主题变） */
+  --page-max: 1600px;
+  /* 推导：54 = sp-2×2 + rule-w(2) + fs-title(22)×1.6 上取整；改字号/间距/线宽令牌须重算此值。
+     实测出处：Edge headless（2026-12-18，1440×900）量得无页签态自然高 53.19px / 带页签态 78.19px，day/night 一致 */
+  --mast-h: 54px;
+  --mast-tabs-h: 80px;
+  /* 弹窗纵向安全边距（偏差 7 收口：StrategyBatch 弹窗 / BatchRunLogModal 消费——原一为裸 80px、一为误绑 --mast-tabs-h，
+     统一令牌化并与报头令牌解耦，报高重算不再静默分叉） */
+  --modal-inset-y: 80px;
+  --radius-ctl: 2px;
+}
+
+/* 无 JS / 首帧前兜底 = 白昼 */
+:root,
+html[data-theme='day'] {
+  --surface: #FBFBF9;
+  --surface-2: #F3F3F0;
+  --ink: #111111;
+  --ink-2: #555550;
+  --ink-3: #6E6E68;
+  --hairline: #E3E3E0;
+  --rule: #111111;
+  --canvas: #111111;
+  /* —— v2 色彩系统（spec §12，对比度注释为 day 支对 surface 实算） ——
+     注释内对比度数字为提交时实测快照，过线门禁以 tokenContrast.spec.js 实算为准 */
+  --accent: #1D4F91;        /* 7.86 链接/选中/主按钮/页签 active/图表主线 */
+  --accent-hover: #163D70;  /* 主按钮 hover；on-accent 白字 10.85 */
+  --accent-soft: #E7EEF7;   /* 选中行/选中项底色；ink 字 16.16、accent 字 6.97 */
+  --on-accent: #FFFFFF;     /* accent/accent-hover 底上的反白字 8.14 */
+  --gold: #8A6524;          /* 5.11 关键数字/细点缀；禁作徽章底（ink 字 3.57） */
+  --up: #B93A2B;            /* 5.47 涨（A 股红） */
+  --down: #1E7B4C;          /* 5.08 跌（A 股绿） */
+  --danger: #B93A2B;        /* 失败/危险，与 --up 同源（§12.4 记档取舍） */
+  --danger-hover: #A03426;  /* 危险钮 hover（比 danger 深），白字 6.97 */
+  --warn: #8A5D00;          /* 5.56 警示琥珀（表面-2 上 5.18） */
+  --series-1: #1D4F91; --series-2: #9A742E; --series-3: #1F6F6B; --series-4: #55606E;
+  /* 弹窗遮罩（计划 3 换肤批消费） */
+  --overlay: rgba(17, 17, 17, 0.45);
+}
+
+html[data-theme='night'] {
+  --surface: #0E0E0E;
+  --surface-2: #161615;
+  --ink: #EDEDEA;
+  --ink-2: #B3B3AE;
+  --ink-3: #8E8E88;
+  --hairline: #262626;
+  --rule: #EDEDEA;
+  --canvas: #EDEDEA;
+  --accent: #85A9DE;        /* 8.02 */
+  --accent-hover: #A9C4E8;  /* hover 提亮，on-accent 深字 10.8 */
+  --accent-soft: #1C2A3F;   /* ink 字 12.33、accent 字 6.01 */
+  --on-accent: #0E0E0E;     /* 8.02 */
+  --gold: #D5B168;          /* 9.48 */
+  --up: #EF7B6B;            /* 7.09 */
+  --down: #4FB57F;          /* 7.58 */
+  --danger: #EF7B6B;
+  --danger-hover: #F3907F;  /* 危险钮 hover（比 danger 亮，夜规则同 accent-hover），深字 8.37 */
+  --warn: #E3B341;          /* 9.92 */
+  --series-1: #85A9DE; --series-2: #D5B168; --series-3: #5FB8B0; --series-4: #9AA7B4;
+  /* 弹窗遮罩（计划 3 换肤批消费） */
+  --overlay: rgba(0, 0, 0, 0.6);
+}

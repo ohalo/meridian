@@ -1,0 +1,85 @@
+# 最小 CI（T7）：后端单测 + 前端单测/lint。
+#
+# 诚实声明：本 workflow 在编写环境无法 push 到 GitHub 实跑验证——
+# 首推 main 后需人工确认两 job 全绿（详见 T7 提交信息）。
+# 语法自检：actionlint 本地不可用；已用 yaml.safe_load 通过 + 逐行
+# 对照 actions/checkout@v4 / setup-python@v5 / setup-node@v4 文档核查。
+#
+# 不设 paths 过滤：shared/、requirements 等横切改动两边都可能受影响，
+# 全量触发最省心（两 job 本身都是分钟级）。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 同分支新推取消旧跑（PR 迭代省 runner；main 推送窗口极短，无实害）
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # 与生产镜像对齐：backtest/Dockerfile FROM python:3.10-slim
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: backtest/requirements.txt
+
+      - name: Install Python dependencies
+        # TA-Lib==0.8.4 无需 ta-lib C 库源码配方：PyPI 对该版本提供
+        # cp310 manylinux x86_64 二进制 wheel（2026-12-17 经 PyPI JSON API
+        # 核实：ta_lib-0.8.4-cp310-cp310-manylinux2014_x86_64...whl），
+        # pip 直接装 wheel，不触发编译；生产镜像同一 requirements.txt
+        # 在 python:3.10-slim 上安装亦无 C 构建步骤。
+        # talib 在 app 内仅惰性加载（batch/jq_compat.py CDL 形态判定；
+        # runner.py 的 "import talib" 是示例策略源码字符串、非模块导入），
+        # 但 tests/test_jq_wizard_helpers.py::test_cdl_judge_via_talib
+        # 会真实执行到 → 必须装，不能注释掉。
+        run: pip install -r backtest/requirements.txt
+
+      - name: Run backend unit tests
+        # 无需 MariaDB service：tests/ 全部 SQLite/tempdir 隔离（本分支
+        # 收口后终数 873 OK skipped=3 本地实测）。pymysql 仅出现在异常类断言
+        # （test_report_sources），不连真实库；test_paper_intraday_schema
+        # 是 sqlite/mariadb DDL 名目对齐检查（纯字符串级，与 pymysql
+        # 无关）；两个真实网络用例由 PAPER_LIVE_NET=1 门控（CI 恒
+        # skip），test_report_ohlcv 的本地文件用例在文件缺失时自动 skip。
+        # cwd 必须是 backtest/：`app`、`scripts` 包以 backtest/ 为
+        # cwd（导入根，discover -s tests 即在此运行）。
+        working-directory: backtest
+        run: python -m unittest discover -s tests
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # package.json 无 engines 声明；vite 5 / vitest 1.6 要求
+          # node>=18，取 LTS 22（本地实测 v22.18.0：test:unit 33 绿
+          # （bb10598 后）、lint 2s 绿）。
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run test:unit
+      # lint 本地实测 ~2s（vue-cli-service lint），足够快 → 纳入 CI
+      - run: npm run lint

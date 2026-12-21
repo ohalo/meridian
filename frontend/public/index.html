@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" type="image/svg+xml" href="<%= BASE_URL %>favicon.svg">
+    <script>
+      /* 防闪烁首帧主题：与 src/theme/engine.js 规则一致 */
+      (function () {
+        var mode = 'auto';
+        try {
+          var v = window.localStorage.getItem('meridian.theme');
+          if (v === 'day' || v === 'night' || v === 'auto') mode = v;
+        } catch (e) { /* 存储不可用：按 auto 处理 */ }
+        var hour = new Date().getHours();
+        var theme = mode === 'day' ? 'day' : mode === 'night' ? 'night' : (hour >= 6 && hour < 18 ? 'day' : 'night');
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme === 'day' ? 'light' : 'dark';
+      })();
+    </script>
+    <title>子午 Meridian · 量化研究台</title>
+    <script src="<%= BASE_URL %>config.js"></script>
+      
+  </head>
+  <body>
+    <noscript>
+      <strong>子午 Meridian 需要启用 JavaScript 才能正常运行，请在浏览器设置中开启。</strong>
+    </noscript>
+    <div id="app"></div>
+    <!-- built files will be auto injected -->
+  </body>
+</html>

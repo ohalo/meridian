@@ -1,0 +1,182 @@
+/* 子午 Meridian · 全局基线（依赖 tokens.css 先行加载） */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* App.vue 旧 reset 迁出（计划 2 Task 4）：#app 与 min-height 并入 */
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+}
+
+/* 计划 3 全局纪律层：控件统一 2px 圆角（并入既有 reset 条款，勿重复选择器） */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius-ctl);
+}
+
+.num,
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 涨跌语义 v2（spec §12.2：红涨绿跌；▲▼ 仍由模板文本负责，色+符号双通道） */
+.up { font-weight: 700; color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--ink-3); }
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 空态/错误占位（spec §8 统一样式） */
+.empty-block,
+.error-block {
+  border: 1px solid var(--hairline);
+  color: var(--ink-2);
+  background: var(--surface);
+  padding: var(--sp-3);
+  font-size: var(--fs-body);
+}
+
+.error-block {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ── 页头正典（全站唯一）────────────────────────────────────────────
+ * 每个业务页的第一块必须是 .page-mast：eyebrow（mono 大写紧距）+ 标题 + 元信息 + 右侧动作区。
+ * 历史上四套方言同值不同名（sec-/doc-/cmd-/archive-mast），根级尺寸各写一遍导致页与页
+ * 对不齐（cmd-mast 曾因 align-items:center + 10px 内边距比别家矮一截）。根级
+ * display/justify/align/gap/padding/border-bottom 一律由本块决定，各页 scoped 只留
+ * 本页特有内容样式，不得再声明上述六项（守卫 tests/unit/pageMast.spec.js 钉住）。
+ * 方言类保留（内容样式与既有 spec 仍按方言类选择），页面根同时挂 正典类 + 方言类。
+ * 豁免：概览头版 .fp-mast（杂志头版版面，另成一支）、/setup/init 向导页（非业务页）。 */
+.page-mast {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-4);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+/* 报头两段收缩纪律（承 W12 页头正典）：报头是横向 flex，左段（身份块：eyebrow/页题/
+ * 元信息）按 max-content 索取宽度，右段（动作区）不给自己留 min-width 保护就会被挤成
+ * 窄条——实测 /batch/strategies/:id 主钮被挤到 65px 宽、折成两行，报头随之比全站高
+ * 42px，即用户报的「这一页看着很怪」。家规：左段可收缩（min-width:0，长文由各自的
+ * ellipsis/换行兜），右段不收缩（钮内文字永不折行）。守卫
+ * tests/unit/mastShrinkGuard.spec.js 钉住。 */
+.page-mast > :first-child {
+  min-width: 0;
+}
+
+.page-mast > .sec-actions,
+.page-mast > .mast-actions {
+  flex-shrink: 0;
+}
+
+/* 板块次级页签条（报头 .mast-sub 的页内同谱形态：数据板块 6 页签用）：
+   同一 2px rule 下沿、同一内边距节奏，禁止再造第三种页签条。 */
+.page-subnav {
+  display: flex;
+  align-items: center;
+  /* 左堆：页签条只做「一排同类导航」，两端分置（页题 + 动作区）是 .page-mast 的职责。
+     板块壳只挂一个子节点，两种取值同形；内容页签 8 枚时 space-between 会把它们
+     拉到整幅宽，看着像另一套导航。 */
+  justify-content: flex-start;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+/* 页签条内的标签（板块页签与页内内容页签同一支）：mono 标签 + 2px 活跃下划，
+   **透明底**——「灰底带条」是第三套导航语言，本站只承认「透明条 + 2px rule」一种。
+   激活态两种拼写都认：板块页签用 .is-active + aria-current，内容页签沿用既有 .active。 */
+.subnav-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--sp-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.subnav-tab:hover {
+  color: var(--accent);
+}
+
+.subnav-tab.is-active,
+.subnav-tab.active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.subnav-tab.is-active::after,
+.subnav-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--sp-2));
+  height: var(--rule-w);
+  background: var(--accent);
+}
+
+/* 卡片壳正典：业务页内容卡（.page-container）的唯一事实源。
+   曾在 10 个页面各抄一遍且分裂成 3 种形状（Vnpy 少 flex:1/min-height:0、
+   MarketData 壳少 flex:1）——撑不满视口的页卡高只有内容高，矮一截即
+   「这一页跟别页长得不一样」。现根级七项一律由本块决定，各页 scoped
+   不得再声明 .page-container（守卫 tests/unit/pageContainer.spec.js 钉住）。
+   链路要求：卡的父层（页根类）须声明 flex:1 + min-height:0，否则
+   本块的 flex:1 无定高父级可撑（守卫 C4 钉住）。 */
+.page-container {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-ctl);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 版心缩进正典：水平缩进只此 .app-main 一处（16px / 窄屏 8px）。页根类、卡片壳
+   .page-container、板块壳滚动层 .page-body 一律不得自加水平内边距——那会把页头
+   分割线与内容左边缘整体推移，页页不同即「这一页跟别页长得不一样」的直接来源
+   （守卫 tests/unit/pageMast.spec.js R6）。页内的纵向节奏（padding-top/bottom）不受限。 */
