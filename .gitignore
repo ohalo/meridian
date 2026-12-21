@@ -90,3 +90,7 @@ shared/
 
 # Visual companion mockups (brainstorming)
 .superpowers/
+
+# NAS 自动部署本地状态（不进 git）
+deploy/deploy.env
+deploy-logs/
