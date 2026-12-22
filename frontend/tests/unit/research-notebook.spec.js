@@ -1,4 +1,4 @@
-/* ResearchNotebook W3-C 呈现层 spec（docs/superpowers/plans/
+/* ResearchNotebook W3-C 呈现层 spec（docs/archive/plans/
    2026-12-19-meridian-w3-brief.md §2 W3-C / §3）。
    只钉新增呈现层：①真契约灌数后列表栏关键 DOM 在场（实测形状：tags 空数组 /
    status ACTIVE / session_status null）；②标题/描述本地检索过滤 + 命中/共 口径诚实；

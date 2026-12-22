@@ -180,7 +180,7 @@ run（`POST /api/batch/runs/<id>/rerun`）即可补上。消费侧见
 ## 代码结构
 
 ```
-backtest/app/batch/
+backend/app/batch/
 ├── db.py            # batch.sqlite3 建表/事务
 ├── static_scan.py   # 源码分类 + benchmark/费用静态提取
 ├── jq_compat.py     # 聚宽 API → rqalpha 兼容运行时（子进程内）
@@ -188,6 +188,6 @@ backtest/app/batch/
 ├── inventory.py     # 语料库扫描入库（sha256 增量）
 ├── runner.py        # 批量编排（顺序/续跑/进度/熔断）
 └── service.py       # 查询与后台触发
-backtest/app/api/batch_api.py       # REST 层
-backtest/tests/test_strategy_batch.py  # 14 个测试
+backend/app/api/batch_api.py       # REST 层
+backend/tests/test_strategy_batch.py  # 14 个测试
 ```

@@ -1,4 +1,4 @@
-/* Packages 重写 spec（W2-C，docs/superpowers/plans/
+/* Packages 重写 spec（W2-C，docs/archive/plans/
    2026-12-19-meridian-w2-marketdata-brief.md §2/§3）。
    钉：①真实契约灌数后报头/组头/栅格条目在场；②检索即时过滤 + 命中分段高亮（禁 v-html）；
    ③本地排序 A-Z/Z-A；④组折叠；⑤comfort/compact 密度切换；⑥updated_at 龄期徽

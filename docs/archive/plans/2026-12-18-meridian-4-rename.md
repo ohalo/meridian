@@ -18,7 +18,7 @@
 | **compose 项目名** | **不加 `name: meridian`**。项目名=checkout 目录名，现存生产栈=`legacy-app`（容器 `legacy-app-mariadb-1`、卷 `legacy-app_mariadb_data` 挂真实数据）；改名=另起空栈孤儿化旧卷。规格 L110「项目名/卷名注释」按字面执行=只写注释说明。容器/卷/网络名沿用至观察期。 |
 | **LEGACY_APP_API_BASE / X-LegacyApp-Service-Token / child_env `LEGACY_APP_` 前缀** | **变量名/头名不改**（规格 §7.1「不动契约」）；只换值默认侧。记档：进程间契约改名零用户价值、涉 5+ 处原子面，验收后再议。 |
 | MCP server 名 `legacy-app→meridian` | **改**。工具前缀 `mcp__meridian__*` 是 agent 会话可见面；repo 内契约链（mcp_server/stages/runner/前端剥离/测试 fixture）同批原子改；repo 外 `~/.vibe-trading/agent.json` 重注册=迁移脚本输出指引（用户手动）。 |
-| 历史文档 | **不改写**：CHANGELOG 历史版本段、docs/superpowers/specs+plans 2026-12-15 旧档、vibe-trading-integration.md 日志。CHANGELOG 只在 Unreleased 新增条目 + Unreleased 内 `~/.legacy-app` 现状描述并轨 `~/.meridian`。 |
+| 历史文档 | **不改写**：CHANGELOG 历史版本段、docs/archive/specs+plans 2026-12-15 旧档、vibe-trading-integration.md 日志。CHANGELOG 只在 Unreleased 新增条目 + Unreleased 内 `~/.legacy-app` 现状描述并轨 `~/.meridian`。 |
 | `/home/app/legacy-app`、`~/workspace/legacy-app`、git remote、`import_crypto_to_maridb.py` 容器名/密码 | **D 类禁改**（宿主部署路径/用户工作区/NAS Gitea URL/现环境快照脚本）。 |
 | `recorder_bootstrap.py` 注入横幅「LegacyApp 持仓 recorder」 | **不改**（「勿手改」注入面，存量策略文件已含旧横幅，改了新旧分裂）。 |
 | `favicon.ico`（dev proxy 唯一引用）| **不改**（生产零暴露；无 .ico 制作工具链，SVG 塞 .ico 不可靠）。记档。 |
@@ -37,7 +37,7 @@ vitest 基线 **179/21**；P4-A 后 =183/21（EF 计划 6 Task 5 两测并入本
 | P4-A | `frontend/public/index.html`、`frontend/public/favicon.svg`、`frontend/src/assets/meridian-logo.svg`(新)、`frontend/src/assets/legacy-app-logo.svg`(删)、`frontend/src/components/ExperimentalFeatures.vue`(+spec，含计划 6 Task 5/M-7)、`frontend/serve-dist.js`、`frontend/package.json`、`frontend/package-lock.json`、`frontend/src/pages/MarketData/Vnpy.vue` | 1 |
 | P4-B | `backtest/app/home_paths.py`(新)、`backtest/tests/test_home_migration.py`(新)、`backtest/app/__init__.py`、`backtest/app/config.py`、`backtest/app/database.py`、`backtest/docker-entrypoint.sh`、`backtest/scripts/migrate_sqlite_to_mariadb.py` | 2 |
 | P4-C | `backtest/app/mcp_server.py`、`backtest/app/agent/stages.py`、`backtest/app/agent/runner.py`、`frontend/src/pages/AgentTasks.vue`(+spec 若有 fixture)、`backtest/tests/test_agent_stages.py`、`backtest/tests/test_strategies_api.py` | 3 |
-| P4-D | `docker-compose.yml`、`.env.example`、`backtest/.env.wsgi.example`、`script/run_import_1min_to_mariadb.sh`、`script/import_1min_to_mariadb.py` | 4 |
+| P4-D | `docker-compose.yml`、`.env.example`、`backtest/.env.wsgi.example`、`scripts/run_import_1min_to_mariadb.sh`、`scripts/import_1min_to_mariadb.py` | 4 |
 | P4-E | `README.md`、`README_EN.md`、`INSTALL_GUIDE.md`、`AGENTS.md`、`NOTICE`、`backtest/README.md`、`CHANGELOG.md`、`backtest/db/init.sql`(注释) | 5 |
 | P4-F | `scripts/migrate-to-meridian.sh`(新) | 6 |
 
@@ -72,7 +72,7 @@ noscript `<strong>量化回测平台需要启用 JavaScript 才能正常运行�
 删除旧 `frontend/src/assets/legacy-app-logo.svg`（`rm`，协调者提交时并入）。
 
 - [x] **Step 4** `ExperimentalFeatures.vue` 品牌块：`src="@/assets/legacy-app-logo.svg"` → `src="@/assets/meridian-logo.svg"`；`alt="LegacyApp logo"` → `alt="子午 Meridian logo"`；`<span class="system-name">LegacyApp</span>` → `<span class="system-name">子午 MERIDIAN</span>`；`.system-name` 死字族 `font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;` → `font-family: var(--font-display);`（index.html 从未加载 Space Grotesk——R5 死栈）。
-**同文件继续执行计划 6 Task 5（M-7）**——以 `docs/superpowers/plans/2026-12-18-meridian-6-chart-polish.md` Task 5 为准（bundleFailed 旗标 + `.init-progress.error` + spec 两测）。
+**同文件继续执行计划 6 Task 5（M-7）**——以 `docs/archive/plans/2026-12-18-meridian-6-chart-polish.md` Task 5 为准（bundleFailed 旗标 + `.init-progress.error` + spec 两测）。
 
 - [x] **Step 5** `serve-dist.js`：注释 `* LegacyApp 前端本地部署服务器（无 Docker）` → `* 子午 Meridian 前端本地部署服务器（无 Docker）`；``console.log(`LegacyApp 前端已启动: http://${shown}:${PORT}`);`` → ``console.log(`子午 Meridian 前端已启动: http://${shown}:${PORT}`);``。
 
@@ -213,8 +213,8 @@ def ensure_agent_home(home_root: Optional[Path] = None) -> Optional[Path]:
   - L49/52/9 注释 `~/.legacy-app`、`legacy-app` 字样 → `~/.meridian`/`meridian`。
 - [x] `.env.example`：L1 标题 `# LegacyApp Docker Compose 环境变量示例` → `# 子午 Meridian Docker Compose 环境变量示例`；L18/22 `~/.legacy-app/secret_key`→`~/.meridian/…`；L107–114 `DB_NAME=legacy-app`/`legacy-app_user`/`legacy-app_pass`/`legacy-app_root_pass` 全换 `meridian*`；L70 LEGACY_APP_API_BASE 示例保留（契约名）。
 - [x] `backtest/.env.wsgi.example` L25 注释路径 → `~/.meridian/secret_key`。
-- [x] `script/run_import_1min_to_mariadb.sh`：L29–31 DB 默认 `legacy-app*`→`meridian*`；L7–10 容器/网络名（legacy-app-backend-1 等）**保留**（现环境事实）。
-- [x] `script/import_1min_to_mariadb.py` L33 `os.getenv("DB_NAME", "legacy-app")` → `"meridian"`。
+- [x] `scripts/run_import_1min_to_mariadb.sh`：L29–31 DB 默认 `legacy-app*`→`meridian*`；L7–10 容器/网络名（legacy-app-backend-1 等）**保留**（现环境事实）。
+- [x] `scripts/import_1min_to_mariadb.py` L33 `os.getenv("DB_NAME", "legacy-app")` → `"meridian"`。
 - [x] `backtest/scripts/import_crypto_to_maridb.py` **不改**（D：现环境快照，改了与实际失联）。
 - [x] 自查：`docker compose config >/dev/null` exit 0（渲染校验，不起容器）。
 

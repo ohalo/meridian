@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """统一策略子系统 · 统一写端点契约测试（T2 红灯批，规格先行）。
 
-规格唯一权威：docs/superpowers/plans/2026-12-19-unified-strategy-subsystem.md
+规格唯一权威：docs/archive/plans/2026-12-19-unified-strategy-subsystem.md
 （§0 EngineAdapter 注册表 + §1 统一端点契约表）。
 
 本文件为 T1（strategies_engines.py + /code /run 端点 + GET 详情 adapter 块）

@@ -8,10 +8,10 @@ Vue 3 frontend, Flask + RQAlpha backend, built-in Jupyter Lab workbench; one-com
 
 ## Screenshots
 
-![Overview](images/screen0.png?v=3)
-![Strategies](images/screen1.png?v=3)
-![Report library](images/screen2.png?v=3)
-![Market data](images/screen3.png?v=3)
+![Overview](docs/assets/screen0.png?v=3)
+![Strategies](docs/assets/screen1.png?v=3)
+![Report library](docs/assets/screen2.png?v=3)
+![Market data](docs/assets/screen3.png?v=3)
 
 ## Information Architecture: Six Sections
 
@@ -50,18 +50,18 @@ docker compose up --build -d
 
 ## Local Development
 
-- Backend (`backtest/`): Flask + rqalpha, port 54321; `DB_TYPE=sqlite` for a lightweight start (Docker defaults to MariaDB). API docs: `backtest/README.md`. Tests: `python -m unittest discover -s tests` (989).
+- Backend (`backend/`): Flask + rqalpha, port 54321; `DB_TYPE=sqlite` for a lightweight start (Docker defaults to MariaDB). API docs: `backend/README.md`. Tests: `python -m unittest discover -s tests` (989).
 - Frontend (`frontend/`): Vue 3 + vue-cli + vitest; `npm run serve` / `build` / `lint` / `test:unit` (605). API base via `VUE_APP_API_BASE` at build time or `public/config.js` at runtime.
 - Migrating a legacy install (old database/home dir): `scripts/migrate-to-meridian.sh` (idempotent, `--dry-run`, per-table row checks; pass the source DB name via `OLD_DB`; see CHANGELOG).
 
 ## Repository Layout
 
 ```
-backtest/           Flask backend (api, batch, paper, agent, market_data, report) + RQAlpha + tests
+backend/            Flask backend (api, batch, paper, agent, market_data, report) + RQAlpha + tests
 frontend/           Vue 3 frontend (pages/components/lib + vitest unit tests)
-script/             Data import scripts (US equity / futures / minute → MariaDB)
-scripts/            Ops scripts (migrate-to-meridian.sh, free_quote_query.py)
-docs/               Feature docs (batch, paper trading, reports, data management, Jupyter, AI)
+scripts/            Data import & ops scripts (US equity / futures / minute import, rename migration, quotes)
+deploy/             NAS auto-deploy (cron.sh / deploy.sh / sync-github.sh)
+docs/               Feature docs (batch, paper trading, reports, data management, Jupyter, AI) + archive
 docker-compose.yml  mariadb + db-init + backend + jupyter + frontend (nginx)
 ```
 

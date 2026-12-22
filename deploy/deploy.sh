@@ -126,7 +126,7 @@ DEPLOYER_CHANGED=0
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
-    backtest/*) SERVICES="$SERVICES $BACKEND_SERVICES" ;;
+    backend/*) SERVICES="$SERVICES $BACKEND_SERVICES" ;;
     frontend/*) SERVICES="$SERVICES $FRONTEND_SERVICES" ;;
     # compose 定义改动 = 两端运行期契约都变，三边都重建
     docker-compose.yml) SERVICES="$SERVICES $BACKEND_SERVICES $FRONTEND_SERVICES" ;;

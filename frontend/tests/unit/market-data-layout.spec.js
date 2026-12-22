@@ -1,5 +1,5 @@
 /* MarketData Layout mast-tabs 重立 spec（W2-A 路 A，规格
-   docs/superpowers/plans/2026-12-19-meridian-w2-marketdata-brief.md §2 W2-A）。
+   docs/archive/plans/2026-12-19-meridian-w2-marketdata-brief.md §2 W2-A）。
    钉：① 七个页签按 tabs 数组顺序渲染，href 与 path 逐字一致、iconPath 落 svg；
    ② 活跃页签 aria-current="page" + is-active（唯一），其余无 aria-current；
    ③ tabs 数组内容零改动（id/label/path 序列钉死）；④ router-view 保留；

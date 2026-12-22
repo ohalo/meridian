@@ -15,7 +15,7 @@
         水平内边距——水平缩进只此 .app-main 一处，否则同一条 2px 分割线在不同页起点不同
         （实测 /batch 曾比全站多缩 16px、/agent 多缩 22px，即用户报的「样式不一致」）。
    jsdom 无排版引擎，量不了高度——本守卫钉「正典归属关系不被改写」，像素级复测见
-   docs/superpowers/plans/2026-12-20-meridian-w12-mast-canon-brief.md 的 Edge 实测段。 */
+   docs/archive/plans/2026-12-20-meridian-w12-mast-canon-brief.md 的 Edge 实测段。 */
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';

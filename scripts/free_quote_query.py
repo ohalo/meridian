@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""免费行情日线查询 CLI：复用 backtest/app/market_data/free_quote.py。
+"""免费行情日线查询 CLI：复用 backend/app/market_data/free_quote.py。
 
 腾讯 → 新浪 → 东财 逐级回退。定位：行情查询/核对——免费三方源的复权因子、
 停牌、退市股口径与官方 rqalpha bundle 不一致，结果不得直接喂回测（回测只认
@@ -8,8 +8,8 @@ data_bundle_path；免费 bundle 每月 1 号发布、只覆盖到上月末，�
 app/market_data/bundle_sync.py）。
 
 用法（须用 backtest 虚拟环境的 python，模块零新增依赖但走项目代码树）：
-  backtest/.venv/bin/python scripts/free_quote_query.py 000001 2026-12-01 2026-12-18
-  backtest/.venv/bin/python scripts/free_quote_query.py sh000300 2026-12-01 2026-12-18 --adjust none --csv out.csv
+  backend/.venv/bin/python scripts/free_quote_query.py 000001 2026-12-01 2026-12-18
+  backend/.venv/bin/python scripts/free_quote_query.py sh000300 2026-12-01 2026-12-18 --adjust none --csv out.csv
 """
 import argparse
 import csv

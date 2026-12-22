@@ -1,4 +1,4 @@
-/* legacy 删除级联契约钉（docs/superpowers/plans/2026-12-20-meridian-w10-brief.md §4）。
+/* legacy 删除级联契约钉（docs/archive/plans/2026-12-20-meridian-w10-brief.md §4）。
    背景：`/backtest/strategy-editor` 是否退役属 P2 待裁决项，而 `deleteStrategyCascade`
    只被该页消费——「历史运行随策略一并清理」这条能力目前**只有 legacy 入口**。
    本 spec 不新增任何入口，只把既有契约钉成可迁移的规格：将来无论落到统一删除流程

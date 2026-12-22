@@ -1,5 +1,5 @@
 /* 裁决 C：/batch「策略清单」整表退役 spec
-   （docs/superpowers/plans/2026-12-20-meridian-w14-batch-inventory-retirement.md）。
+   （docs/archive/plans/2026-12-20-meridian-w14-batch-inventory-retirement.md）。
    背景（用户实报「#/batch 这个怎么有两个列表」）：本页曾有两条同级 fleet-section——
    Backtest Runs · 回测结果（1602 行）与 Strategy Inventory · 策略清单（694 行语料），
    后者的分类/原因/目录/单策略回测与「策略管理」逐字同义。同义能力两处主人＝用户每次

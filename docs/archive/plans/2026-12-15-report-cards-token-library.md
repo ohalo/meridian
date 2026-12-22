@@ -8,7 +8,7 @@
 
 **Tech Stack:** Flask + unittest（venv 无 pytest；基线 5 个既有失败，标准=不新增失败）、Vue3 + echarts。
 
-**Spec:** `docs/superpowers/specs/2026-12-15-vibe-report-library-design.md` §7–§10
+**Spec:** `docs/archive/specs/2026-12-15-vibe-report-library-design.md` §7–§10
 
 **依赖:** 计划 C 的 `report_api.py`/`app/report/` 包/前端 tab 容器。
 

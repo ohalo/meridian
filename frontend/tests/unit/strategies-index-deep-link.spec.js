@@ -1,9 +1,9 @@
 /* /strategies 目录筛选 + 深链承接 spec（裁决 C 的承接侧，
-   docs/superpowers/plans/2026-12-20-meridian-w14-batch-inventory-retirement.md）。
+   docs/archive/plans/2026-12-20-meridian-w14-batch-inventory-retirement.md）。
    背景：/batch 的策略清单退役后，「按目录筛」与「按可运行性复核」的唯一主人是本页。
    原本页只有 source/classification 两个服务端 select——目录维度留在语料侧接口
    （app/batch/inventory.py），跨不动统一登记表；后端已把 folder 前缀过滤 + folders
-   facet 搬到 GET /api/strategies（见 backtest/tests/test_strategies_unified_api.py）。
+   facet 搬到 GET /api/strategies（见 backend/tests/test_strategies_unified_api.py）。
    钉：
      H1 无深链时请求串逐字 {limit:20, offset:0}（零新增请求参数，老口径不破）；
      H2 目录下拉来自服务端 folders facet，带计数；根目录行（folder 空串）不给选项

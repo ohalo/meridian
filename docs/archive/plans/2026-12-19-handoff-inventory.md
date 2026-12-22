@@ -17,7 +17,7 @@
 ## 2. 未完成清单（按优先级）
 
 ### P0 · W2 数据板块六页整页重写 ✅ 已完成（2026-12-19 收口，见 w2-marketdata-brief §4）
-状态：已收口——440 绿／eslint 0 错／API 与方法体逐字未动。规格与实测契约：`docs/superpowers/plans/2026-12-19-meridian-w2-marketdata-brief.md`。
+状态：已收口——440 绿／eslint 0 错／API 与方法体逐字未动。规格与实测契约：`docs/archive/plans/2026-12-19-meridian-w2-marketdata-brief.md`。
 - W2-A `MarketData/Layout.vue` + `Overview.vue`（数据可用性墙：品种覆盖表 + 文件清单排序/过滤 + freshness 龄期徽）
 - W2-B `MarketData/Logs.vue` + `Config.vue`（日志控制台：级别 chips + 关键字分段高亮 + 相对龄期；cron 人类读 + dirty 标记）
 - W2-C `MarketData/Packages.vue` + `EtfNav.vue`（包浏览器：前缀分组 + 即时检索 + 密度切换；净值完整率条 + YYYYMMDD 归一）

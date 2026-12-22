@@ -1656,7 +1656,7 @@ template 的 `</main>` 之后加：`<CommandPalette v-if="paletteOpen" :show="tr
 ### Task 6: 收口——全量门禁 + 浏览器冒烟 + 台账
 
 **Files:**
-- Modify: `docs/superpowers/plans/2026-12-18-meridian-1-foundation.md`（台账追加）
+- Modify: `docs/archive/plans/2026-12-18-meridian-1-foundation.md`（台账追加）
 
 - [ ] **Step 1: 全量门禁** — `cd frontend && npx vitest run`（全绿，报告实际例数）&& `npm run lint` && `npm run build`。构建产物抽查：`grep -c "meridian.theme" dist/index.html` = 1；`grep -c "tailwindcss" dist/index.html` = 0。
 - [ ] **Step 2: 浏览器冒烟（需人工，逐条回报）**：
@@ -1666,7 +1666,7 @@ template 的 `</main>` 之后加：`<CommandPalette v-if="paletteOpen" :show="tr
   4. ⌘K（macOS ⌘ / Win Ctrl）开面板，输入「双均」过滤，↑↓↵ 可跳转，Esc 关
   5. ☀/☾ 开关点击三态循环，夜题下新组件（报头/概览/面板）全灰阶无彩色；旧页面出现少量蓝色 accent 属**预期**（legacy 桥）
   6. `/research` 页面切走再切回，notebook 状态保留（保活未被重写破坏）
-- [ ] **Step 3: 台账追加**到 `docs/superpowers/plans/2026-12-18-meridian-1-foundation.md` 末尾「## 计划 2 执行台账」：① legacy-vars.css 为过渡彩色豁免，计划 3 必删（含 main.js 引用与 night accent 色值）；② 部署红线不变（换肤前禁部署）；③ MastHead 报头暂用纯排版品牌，logo 资产与 index.html `<title>` 留计划 4。
+- [ ] **Step 3: 台账追加**到 `docs/archive/plans/2026-12-18-meridian-1-foundation.md` 末尾「## 计划 2 执行台账」：① legacy-vars.css 为过渡彩色豁免，计划 3 必删（含 main.js 引用与 night accent 色值）；② 部署红线不变（换肤前禁部署）；③ MastHead 报头暂用纯排版品牌，logo 资产与 index.html `<title>` 留计划 4。
 - [ ] **Step 4: Commit** `docs(plan2): 执行台账 + 过渡桥遗留项记档`
 
 ---

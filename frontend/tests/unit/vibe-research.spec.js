@@ -1,5 +1,5 @@
 /* W3-D VibeResearch 呈现层 spec
-   （docs/superpowers/plans/2026-12-19-meridian-w3-brief.md §2 W3-D/§3）。
+   （docs/archive/plans/2026-12-19-meridian-w3-brief.md §2 W3-D/§3）。
    本页零 API 调用（data 仅 vibeBase/draftBase/frameKey 三键，无 @/api/* 消费者，
    「会话侧栏」因无数据支撑已判砍）——规格第 9 条的 vi.mock/@toHaveBeenCalledWith
    条款在此页 N/A，改为钉：①生效地址与来源（localStorage 覆写 vs 内置默认）可解释性；

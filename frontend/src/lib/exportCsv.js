@@ -1,5 +1,5 @@
 /*
- * 纯前端 CSV 导出工具（W4 路 A，docs/superpowers/plans/2026-12-19-meridian-w4-brief.md §2）。
+ * 纯前端 CSV 导出工具（W4 路 A，docs/archive/plans/2026-12-19-meridian-w4-brief.md §2）。
  * 零依赖、零请求；downloadCsv 仅用 document/URL/Blob，jsdom 下可 stub 测试。
  * 契约（协调者按同一签名并行接入，不得改名）：
  *   toCsv(columns, rows)     → 不含 BOM 的 CSV 文本（\r\n 行分隔，RFC4180 引号转义）

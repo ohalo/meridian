@@ -2,7 +2,7 @@
 
 ## Docker Compose Change Scope
 
-当改动涉及 Jupyter 默认配置，或 `backtest` 镜像内的 Python 依赖时，按最小范围处理：
+当改动涉及 Jupyter 默认配置，或 `backend` 镜像内的 Python 依赖时，按最小范围处理：
 
 - 只重建 `backend` 和 `jupyter`
 - 只重启 `backend` 和 `jupyter`

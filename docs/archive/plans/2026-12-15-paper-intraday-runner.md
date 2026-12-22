@@ -14,7 +14,7 @@
 
 **Tech Stack:** Flask + APScheduler（已有依赖，`app/market_data/scheduler.py`）、urllib（无新依赖）、sqlite/mariadb 双兼容 DDL（`DatabaseConnection`，`?` 占位符、`replace_into`）、unittest（venv 无 pytest）、Vue3 + chart.js（详情页已有 Chart.js 净值图，`PaperAccountDetail.vue:202`）。
 
-**Spec:** `docs/superpowers/specs/2026-12-15-unified-strategy-paper-intraday-design.md` §6（盘中 runner）、§7（数据对接）、§8（API/配置）、§9（前端盘中部分）、§10（测试）、§11 阶段 4/5/6。
+**Spec:** `docs/archive/specs/2026-12-15-unified-strategy-paper-intraday-design.md` §6（盘中 runner）、§7（数据对接）、§8（API/配置）、§9（前端盘中部分）、§10（测试）、§11 阶段 4/5/6。
 
 **与计划 A 的依赖关系（已交付现实，本计划直接消费）:**
 - `strategies` 登记表 + `sync_registry`（`app/batch/registry.py`）；`paper_accounts` 已有 `strategy_uuid/execution_mode/minute_interval/window_start/window_end/snapshot_interval_sec` 六列（`app/paper/db.py:43-47`（sqlite DDL）/`132-136`（mariadb DDL）已落库、**零消费**——本计划消费）。

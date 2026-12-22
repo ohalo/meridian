@@ -1,4 +1,4 @@
-/* AgentTasks 增强 spec（W3-A，docs/superpowers/plans/
+/* AgentTasks 增强 spec（W3-A，docs/archive/plans/
    2026-12-19-meridian-w3-brief.md §2 W3-A / §3 / §9）。
    钉：①真契约灌数后状态汇总带/任务表/龄期/耗时在场，GET /api/agent/tasks 串与参数逐字未变；
    ②状态 chip 点击联动过滤 + 口径诚实（命中 N / 全窗口 M）+ 清除过滤；

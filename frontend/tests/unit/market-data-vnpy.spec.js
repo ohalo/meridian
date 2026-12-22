@@ -1,4 +1,4 @@
-/* W2-D Vnpy.vue mount spec（docs/superpowers/plans/2026-12-19-meridian-w2-marketdata-brief.md §3）。
+/* W2-D Vnpy.vue mount spec（docs/archive/plans/2026-12-19-meridian-w2-marketdata-brief.md §3）。
    钉：① 真实契约灌数后关键 DOM 在场（头条带/分布表/日志控制台/编辑式空态）；
    ② 新能力行为：表头本地排序 toggle / 占比条 / 日志级别着色 / busy 互斥；
    ③ API 调用串与参数逐字未变（stats/running-task/logs/cancel/refresh-stats/import 六端点

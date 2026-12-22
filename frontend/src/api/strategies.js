@@ -39,7 +39,7 @@ export function deleteStrategy(id) {
     .then((res) => res.data);
 }
 
-// ---- 统一策略工作台四端点（docs/superpowers/plans/2026-12-19-unified-strategy-subsystem.md §1；
+// ---- 统一策略工作台四端点（docs/archive/plans/2026-12-19-unified-strategy-subsystem.md §1；
 // 后端 app/strategies_engines.py REGISTRY 分发，旧端点全保留不动）。
 // 错误契约：404=未登记/源码不可用、403=非 admin、409=批量队列繁忙（jq 语料链透传）——
 // status/payload 整形到 error 对象上（error.status / error.payload），调用方据此区分语义。----

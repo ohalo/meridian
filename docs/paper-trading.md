@@ -166,15 +166,15 @@ Docker 部署侧：以上 PAPER_* 键已由 docker-compose.yml 透传入 backend
 ## 代码结构
 
 ```
-backtest/app/paper/
+backend/app/paper/
 ├── db.py            # 建表 / 事务 / 路径
 ├── data_provider.py # 日线行情 + 缓存 + 交易日历
 ├── broker.py        # 虚拟撮合（费用/T+1/整手/滑点）
 ├── rqalpha_shim.py  # rqalpha.api 兼容注入
 ├── engine.py        # 每日模拟引擎（补跑/单日/落库）
 └── service.py       # 账户 CRUD 与查询
-backtest/app/api/paper_api.py   # REST 层
-backtest/tests/test_paper_trading.py  # 16 个单元/集成测试
+backend/app/api/paper_api.py   # REST 层
+backend/tests/test_paper_trading.py  # 16 个单元/集成测试
 ```
 
 调度接入：`market_data/scheduler.py` 的 `init_paper_scheduler()`（与行情

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Flask + SQLite（后端，unittest 测试）；Vue 3 options API + vue-cli dev server :8080（前端，HMR，无组件测试，手动验证）。
 
-**设计文档:** `docs/superpowers/specs/2026-12-15-paper-list-trade-visibility-design.md`
+**设计文档:** `docs/archive/specs/2026-12-15-paper-list-trade-visibility-design.md`
 
 **关键约定:**
 - 后端测试命令必须在 `backtest/` 目录下运行：`.venv/bin/python -m unittest tests.test_paper_trading.<Class>.<test> -v`

@@ -226,7 +226,7 @@ source / 记录不存在抛 `LookupError`。
 ## 代码结构
 
 ```
-backtest/app/report/
+backend/app/report/
 ├── sources.py         # 三源 payload 解析（resolve_report_payload）
 ├── attribution.py     # factor/cumulative/returns_from_nav/brinson
 ├── risk_xray.py       # 组合风险透视（studio 段）
@@ -236,7 +236,7 @@ backtest/app/report/
 ├── aggregate.py       # 报告库三源聚合列表（list_reports）
 ├── run_card.py        # 运行卡片（collect 组装 + build_run_card 分组）
 └── ohlcv.py           # K 线 OHLCV 三级回源 + 成交 marks
-backtest/app/api/report_api.py   # REST 层（/api/reports 列表 + 五分节端点）
+backend/app/api/report_api.py   # REST 层（/api/reports 列表 + 五分节端点）
 frontend/src/api/report.js       # 三源 adapter + capabilities 推导 + 列表/分节取数
 frontend/src/lib/returnUnits.js  # 收益单位按源分派（paper 百分点直显 / batch·job 分数 ×100）
 frontend/src/lib/klineMath.js    # K 线均线/标记分组纯函数

@@ -106,7 +106,7 @@ crontab -l | tail -3   # 确认已写入
 
 | 改动路径 | 重建并重启 |
 |---------|-----------|
-| `backtest/**`（含 `requirements.txt`、`Dockerfile`） | `backend` + `jupyter` |
+| `backend/**`（含 `requirements.txt`、`Dockerfile`） | `backend` + `jupyter` |
 | `frontend/**` | `frontend` |
 | `docker-compose.yml` | `backend` + `jupyter` + `frontend` |
 | `deploy/deploy.sh`、`docs/**`、`.env.example` 等 | 只更新代码，不重建不重启 |

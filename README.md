@@ -8,10 +8,10 @@
 
 ## 系统截图
 
-![概览头版](images/screen0.png?v=3)
-![策略管理](images/screen1.png?v=3)
-![报告库](images/screen2.png?v=3)
-![数据概览](images/screen3.png?v=3)
+![概览头版](docs/assets/screen0.png?v=3)
+![策略管理](docs/assets/screen1.png?v=3)
+![报告库](docs/assets/screen2.png?v=3)
+![数据概览](docs/assets/screen3.png?v=3)
 
 ## 信息架构：六板块
 
@@ -48,7 +48,7 @@
 
 - RQAlpha 免费 bundle：每月 1 号发布上月包、覆盖到上月末；首次启动自动下载（约 1G），此后每月 cron 更新（`RQALPHA_BUNDLE_CRON`，`off` 关闭）。
 - 免费行情页：腾讯 → 新浪 → 东财 三级回退查日线；口径与 bundle 不同，**仅用于看行情/核对，不用于回测**。
-- 美股日线（Yahoo 增量导入）、期货（rqalpha bundle → MariaDB，供 VnPy CTA 回测）、分钟级导入脚本：`backtest/import_us_equity_to_mariadb.py`、`script/`。
+- 美股日线（Yahoo 增量导入）、期货（rqalpha bundle → MariaDB，供 VnPy CTA 回测）、分钟级导入脚本：`backend/import_us_equity_to_mariadb.py`、`scripts/`。
 
 ### AI 集成
 
@@ -94,7 +94,7 @@ docker compose up --build -d
 
 ## 本地开发
 
-- 后端（`backtest/`）：Flask + rqalpha，默认端口 54321；`DB_TYPE=sqlite` 轻量起（Docker 默认 mariadb）。API 文档见 `backtest/README.md`；测试 `python -m unittest discover -s tests`（989 例）。
+- 后端（`backend/`）：Flask + rqalpha，默认端口 54321；`DB_TYPE=sqlite` 轻量起（Docker 默认 mariadb）。API 文档见 `backend/README.md`；测试 `python -m unittest discover -s tests`（989 例）。
 - 前端（`frontend/`）：Vue 3 + vue-cli 构建 + vitest 单测；`npm run serve` / `build` / `lint` / `test:unit`（605 例）。API 基址构建时 `VUE_APP_API_BASE` 或运行时 `public/config.js`。
 - 历史安装迁移（旧库名/旧家目录）：`scripts/migrate-to-meridian.sh`（幂等、`--dry-run`、逐表行数校验；源库名由 `OLD_DB` 显式给出，见 CHANGELOG）。
 - 部署现场改名收口（DB/卷/项目名/Gitea 仓库）：`docs/naming-cutover.md`（含停写窗口与回滚点）。
@@ -102,18 +102,18 @@ docker compose up --build -d
 ## 仓库结构
 
 ```
-backtest/           Flask 后端（app/api、app/batch、app/paper、app/agent、app/market_data、app/report）+ RQAlpha + tests
+backend/            Flask 后端（app/api、app/batch、app/paper、app/agent、app/market_data、app/report）+ RQAlpha + tests
 frontend/           Vue 3 前端（pages/components/lib + tests/unit vitest）
-script/             数据导入脚本（美股/期货/分钟级 → MariaDB）
-scripts/            运维脚本（migrate-to-meridian.sh、free_quote_query.py）
-docs/               专项文档（批量回测/模拟实盘/报告/数据管理/Jupyter/AI 集成等）
+scripts/            数据导入与运维脚本（美股/期货/分钟级导入、改名迁移、免费行情查询）
+deploy/             NAS 自动部署（cron.sh / deploy.sh / sync-github.sh）
+docs/               专项文档（批量回测/模拟实盘/报告/数据管理/Jupyter/AI 集成/部署）+ archive 研发档案
 docker-compose.yml  mariadb + db-init + backend + jupyter + frontend（nginx）
 ```
 
 ## 文档索引
 
 - [INSTALL_GUIDE.md](INSTALL_GUIDE.md) 安装部署与安全边界
-- [backtest/README.md](backtest/README.md) 后端 API
+- [backend/README.md](backend/README.md) 后端 API
 - [docs/strategy-batch.md](docs/strategy-batch.md) 批量回测
 - [docs/unified-report.md](docs/unified-report.md) 统一报告
 - [docs/paper-trading.md](docs/paper-trading.md) 模拟实盘

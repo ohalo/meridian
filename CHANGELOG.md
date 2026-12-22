@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- **目录命名收口**：`backtest/`→`backend/`（与 `frontend/` 对仗，它承载的是整个
+  后端服务而非只有回测）、根 `script/` 并入 `scripts/`（此前两个名字只差一个 s）、
+  `images/`→`docs/assets/`、`docs/superpowers/`→`docs/archive/`。compose 构建
+  上下文、CI、`.gitignore`、`deploy/deploy.sh` 改动范围规则（`backend/*`）、
+  文档与代码注释同批改；`app/backtest/`（领域包）、`/api/backtest/*`（路由）、
+  `BACKTEST_*`（配置契约，repo 外 vibe-trading MCP 也在用）本轮不改，见 README。
+
 - **改名「子午 Meridian」**：展示层（浏览器标题/引导页/圆标/favicon）、工程层（frontend
   package name、serve-dist）、运行时层（DB/用户/密码默认值 `meridian*`、
   家目录 `~/.meridian`、MCP server 名 `meridian`）三层替换；历史安装用
@@ -15,7 +22,7 @@
 ### 🎉 Major Features
 
 #### 批量回测（聚宽策略语料库 → rqalpha）
-- **新增模块** `backtest/app/batch/`：扫描聚宽策略目录（.py/.txt）→ 静态分类（可回测/不支持/待复核/非策略）→ 逐个 rqalpha 子进程回测 → 指标入库
+- **新增模块** `backend/app/batch/`：扫描聚宽策略目录（.py/.txt）→ 静态分类（可回测/不支持/待复核/非策略）→ 逐个 rqalpha 子进程回测 → 指标入库
 - **聚宽兼容层** `jq_compat.py`：策略零修改运行——initialize/run_daily/run_weekly/run_monthly/handle_data 生命周期映射，attribute_history/get_price/get_current_data/get_trade_days/get_all_securities 等数据 API 适配，order_* 直通，context/portfolio.positions 聚宽属性适配（closeable_amount、T+1）
 - **费用映射**：set_order_cost 声明值换算——stock 走 config 倍率（rqalpha 基准万八/千五），fund/ETF 运行时注册 decider（修复 rqalpha 默认 ETF 零费用导致高换手策略收益虚高）
 - **批量编排**：顺序执行、sha256 增量扫描、可续跑（跳过已成功）、单策略重跑、连续失败熔断、进度实时入库
@@ -26,7 +33,7 @@
 - **文档**：`docs/strategy-batch.md`
 
 #### 模拟实盘（Paper Trading）
-- **新增模块** `backtest/app/paper/`：虚拟账户绑定 rqalpha 格式策略，每个交易日自动模拟（行情 → handle_bar → 撮合 → 落库），策略代码零修改（rqalpha.api shim 注入）
+- **新增模块** `backend/app/paper/`：虚拟账户绑定 rqalpha 格式策略，每个交易日自动模拟（行情 → handle_bar → 撮合 → 落库），策略代码零修改（rqalpha.api shim 注入）
 - **撮合规则**：当日收盘/开盘价成交、佣金（万3最低5元）、印花税（ETF=0）、滑点（bp）、T+1 交收、整手取整、资金不足自动缩减、停牌拒单
 - **补跑机制**：新账户从起始日期逐交易日恢复净值曲线；停机错过的日子由启动补跑/手动运行自愈
 - **每日调度**：工作日 15:30 cron（`PAPER_TRADE_CRON` 可配），与行情 cron 共用 APScheduler 单例互不干扰

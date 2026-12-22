@@ -247,7 +247,7 @@ class ResearchNotebookDefaultDirConfigTestCase(unittest.TestCase):
     """Config 必须声明 RESEARCH_NOTEBOOK_DEFAULT_DIR 键。
 
     research_api._default_notebook_dir 走 current_app.config.get——Config
-    类上缺这个键时 env 配置永远读不到（backtest/README.md 已文档化该键）。
+    类上缺这个键时 env 配置永远读不到（backend/README.md 已文档化该键）。
     Config 类属性在 import 期求值，故用独立 spec 加载隔离验证 env 覆盖，
     不 reload 活模块（避免污染同进程其他测试）。
     """

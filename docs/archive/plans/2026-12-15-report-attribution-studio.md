@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10 + numpy/pandas、unittest（**venv 无 pytest**）、Flask Blueprint、Vue3 + echarts。
 
-**Spec:** `docs/superpowers/specs/2026-12-15-vibe-report-library-design.md` §3–§6、§11–§12
+**Spec:** `docs/archive/specs/2026-12-15-vibe-report-library-design.md` §3–§6、§11–§12
 
 **依赖:** 建议在计划 A 之后执行（batch runner 已有 engine 分支与 registry）；paper 部分独立可先行。
 

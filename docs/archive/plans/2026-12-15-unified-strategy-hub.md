@@ -8,7 +8,7 @@
 
 **Tech Stack:** Flask Blueprint + sqlite/mariadb 双兼容 DDL（`DatabaseConnection`，`?` 占位符、`replace_into`）、unittest（`backtest/tests/`）、Vue3 + axios 封装（`frontend/src/api/`）。
 
-**Spec:** `docs/superpowers/specs/2026-12-15-unified-strategy-paper-intraday-design.md` §3–§5
+**Spec:** `docs/archive/specs/2026-12-15-unified-strategy-paper-intraday-design.md` §3–§5
 
 **环境命令约定:**
 - 后端测试（**本仓库 venv 无 pytest，用 unittest**）：`cd /Users/halo/workspace/legacy-app/backtest && .venv/bin/python -m unittest discover -s tests -p "<file>.py" -v`；全量：`-p "test_*.py"`

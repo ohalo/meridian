@@ -1,7 +1,7 @@
 /**
  * 报告「K线」tab 纯函数（计划 D T1.5）——零框架依赖，浏览器 ESM 与 node
  * 直跑（frontend/src/lib/tearsheet.js 同式：改口径先对齐后端
- * backtest/app/report/ohlcv.py，勿单边改）。
+ * backend/app/report/ohlcv.py，勿单边改）。
  *
  * 输入契约对齐 ohlcv 端点（GET /api/reports/<source>/<id>/ohlcv）：
  * - bars: [{date:"YYYY-MM-DD", open, high, low, close, volume, amount?}]

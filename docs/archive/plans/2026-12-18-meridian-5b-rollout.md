@@ -4,7 +4,7 @@
 
 **Goal:** 把已定调的样板五区语法（计划 5 正典）铺到全部板块页面，完成「跟原来不一样」的结构级重设计。
 
-**Architecture:** 正典实体 = `frontend/src/pages/StrategiesIndex.vue`（定调版）+ `docs/superpowers/plans/2026-12-18-meridian-5-sample.md` 蓝图。两种页面语法：**列表语法**（Z1-Z5 五区全套）与**文档语法**（详情页：返回眉 + 大标题 + folio 元信息行 + 右浮动操作）。script/路由/接口全冻结，同计划 5 红线。
+**Architecture:** 正典实体 = `frontend/src/pages/StrategiesIndex.vue`（定调版）+ `docs/archive/plans/2026-12-18-meridian-5-sample.md` 蓝图。两种页面语法：**列表语法**（Z1-Z5 五区全套）与**文档语法**（详情页：返回眉 + 大标题 + folio 元信息行 + 右浮动操作）。scripts/路由/接口全冻结，同计划 5 红线。
 
 **Tech Stack:** Vue 2 SFC、scoped CSS、tokens.css v2。
 

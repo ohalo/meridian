@@ -10,7 +10,7 @@
 
 **本计划是大爆炸总工程（`feat/meridian-redesign` 分支，一次性切换）的第一段。** 计划 2（骨架六板块+概览+⌘K）、计划 3（39 个 SFC 换肤+图表单色化）、计划 4（改名+运行时迁移）在前一份完成后再写，以便吸收前一段的真实结果。
 
-**规格来源：** `docs/superpowers/specs/2026-12-18-meridian-redesign-design.md` §4 §5 §6.3(CDN) §8 §9。
+**规格来源：** `docs/archive/specs/2026-12-18-meridian-redesign-design.md` §4 §5 §6.3(CDN) §8 §9。
 
 **Global Constraints:**
 - 纯灰阶：全站零彩色；任何步骤不得引入彩色值

@@ -1,4 +1,4 @@
-/* EtfNav 重写 spec（W2-C，docs/superpowers/plans/
+/* EtfNav 重写 spec（W2-C，docs/archive/plans/
    2026-12-19-meridian-w2-marketdata-brief.md §2/§3）。
    钉：①真实契约灌数后双栏/规格行在场；②净值完整率条＝(funds-no_nav_funds)/funds
    ＋纯 CSS 宽度；③latest_nav_date 20261215→2026-12-15 + 龄期徽；④千分位

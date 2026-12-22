@@ -32,10 +32,10 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          # 与生产镜像对齐：backtest/Dockerfile FROM python:3.10-slim
+          # 与生产镜像对齐：backend/Dockerfile FROM python:3.10-slim
           python-version: "3.10"
           cache: pip
-          cache-dependency-path: backtest/requirements.txt
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install Python dependencies
         # TA-Lib==0.8.4 无需 ta-lib C 库源码配方：PyPI 对该版本提供
@@ -47,7 +47,7 @@ jobs:
         # runner.py 的 "import talib" 是示例策略源码字符串、非模块导入），
         # 但 tests/test_jq_wizard_helpers.py::test_cdl_judge_via_talib
         # 会真实执行到 → 必须装，不能注释掉。
-        run: pip install -r backtest/requirements.txt
+        run: pip install -r backend/requirements.txt
 
       - name: Run backend unit tests
         # 无需 MariaDB service：tests/ 全部 SQLite/tempdir 隔离（本分支
@@ -56,9 +56,9 @@ jobs:
         # 是 sqlite/mariadb DDL 名目对齐检查（纯字符串级，与 pymysql
         # 无关）；两个真实网络用例由 PAPER_LIVE_NET=1 门控（CI 恒
         # skip），test_report_ohlcv 的本地文件用例在文件缺失时自动 skip。
-        # cwd 必须是 backtest/：`app`、`scripts` 包以 backtest/ 为
+        # cwd 必须是 backend/：`app`、`scripts` 包以 backend/ 为
         # cwd（导入根，discover -s tests 即在此运行）。
-        working-directory: backtest
+        working-directory: backend
         run: python -m unittest discover -s tests
 
   frontend:

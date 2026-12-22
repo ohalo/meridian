@@ -1,5 +1,5 @@
 /* W3-D SystemInit（components/ExperimentalFeatures.vue）三态步条 spec
-   （docs/superpowers/plans/2026-12-19-meridian-w3-brief.md §2 W3-D/§3）。
+   （docs/archive/plans/2026-12-19-meridian-w3-brief.md §2 W3-D/§3）。
    钉：①三态步条（bundle 检查→下载→就绪）契约灌数后在场且状态正确；
    ②慢/挂不空转不误报——首响应在途时步条明说「等待响应」（无假进行中），
    连败 >=3 落「状态未知」，后端 status:'failed' 落「下载失败/中断」；

@@ -20,7 +20,7 @@
 | POST | `/api/agent/tasks/<id>/continue` | 续跑（`claude --resume` 恢复会话，事件追加同一 jsonl；meta 的 cwd 复校验白名单） | 400（cwd 越界）/ 404 / 409 / 500 |
 | GET | `/api/agent/tasks/<id>/stages` | 流程节点时间线（定位→分析→实施→验证→汇报，单调状态机） | 404 |
 
-任务落盘：存储根（`BACKTEST_BASE_DIR` 或 `backtest/.local_storage`）下
+任务落盘：存储根（`BACKTEST_BASE_DIR` 或 `backend/.local_storage`）下
 `agent_tasks/`——meta `<task_id>.json` + 事件流 `<task_id>.jsonl`。meta
 字段：`task_id`/`prompt`/`cwd`/`model`/`permission_mode`/`status`
 （running → completed/failed/cancelled/interrupted）/`created_at`/

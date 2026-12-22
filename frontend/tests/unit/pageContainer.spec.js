@@ -6,7 +6,7 @@
    本守卫钉住三件事：正典七项唯一归属（C1）、各页 scoped 不得再声明
    .page-container（C2）、卡片父层链路（C3/C4）——链路断一环，正典的
    flex:1 就无定高父级可撑，等于没统一。jsdom 无排版引擎，量不了高，
-   像素级复测见 docs/superpowers/plans/2026-12-20-meridian-w15-brief.md。 */
+   像素级复测见 docs/archive/plans/2026-12-20-meridian-w15-brief.md。 */
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';

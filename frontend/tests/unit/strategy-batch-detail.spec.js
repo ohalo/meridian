@@ -1,4 +1,4 @@
-/* StrategyBatchDetail 收编切换 spec（H4，docs/superpowers/plans/
+/* StrategyBatchDetail 收编切换 spec（H4，docs/archive/plans/
    2026-12-19-unified-strategy-subsystem.md §5.4）。
    钉：① history 块退役为「查看完整运行史 →」链接，href = 统一运行史中心
    上下文模式 /backtest/history?strategy_id=<route.params.id>（语料 batch id，

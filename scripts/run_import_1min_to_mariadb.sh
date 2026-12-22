@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMPORT_SCRIPT_HOST="${ROOT_DIR}/script/import_1min_to_mariadb.py"
+IMPORT_SCRIPT_HOST="${ROOT_DIR}/scripts/import_1min_to_mariadb.py"
 
 COMPOSE="${COMPOSE:-docker compose}"
 
@@ -94,7 +94,7 @@ docker_args=(
   --name "$CONTAINER_NAME"
   --network "$NETWORK"
   -v "$DATA_DIR:$DATA_DIR:ro"
-  -v "$ROOT_DIR/script:/hostscript:ro"
+  -v "$ROOT_DIR/scripts:/hostscripts:ro"
   -e "DATA_DIR=$DATA_DIR"
   -e "DB_HOST=$DB_HOST"
   -e "DB_PORT=$DB_PORT"
@@ -116,6 +116,6 @@ fi
 docker "${docker_args[@]}" \
   --entrypoint python \
   "$IMAGE" \
-  /hostscript/import_1min_to_mariadb.py
+  /hostscripts/import_1min_to_mariadb.py
 
 echo "Follow logs with: docker logs -f $CONTAINER_NAME"

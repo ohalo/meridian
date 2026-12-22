@@ -153,7 +153,7 @@ class Config:
         "/home/app/.rqalpha/bundle",
     )
     # Optional explicit command used to launch rqalpha, for example:
-    # "/opt/meridian/backtest/.venv/bin/rqalpha" or "python -m rqalpha".
+    # "/opt/meridian/backend/.venv/bin/rqalpha" or "python -m rqalpha".
     RQALPHA_COMMAND = _str_from_env("RQALPHA_COMMAND", "")
     BACKTEST_BASE_DIR = _abs_path_from_env(
         "BACKTEST_BASE_DIR",

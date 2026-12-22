@@ -6,7 +6,7 @@
    并居中；/reports/job 三次加载在 729 与 1568 之间跳（宽度取决于「当前内容有多宽」）。
    修法＝宿主容器显式撑满子项，封顶权交回页面根自己的 --page-max。
    注意：jsdom 无排版引擎，宽度只能在真浏览器里量——本守卫只钉「修法未被删」，
-   行为级验证见 docs/superpowers/plans/2026-12-19-handoff-inventory.md §5 的 Edge 实测流程。 */
+   行为级验证见 docs/archive/plans/2026-12-19-handoff-inventory.md §5 的 Edge 实测流程。 */
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';

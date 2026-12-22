@@ -59,14 +59,14 @@ _PROJECT_KNOWLEDGE = """\
 
 ## 项目结构
 - 仓库根（你的 cwd）：meridian 单仓库（目录名以 cwd 实际为准）
-  - backtest/：Flask 后端 + rqalpha 批量回测（Python 3.10 venv：backtest/.venv）
+  - backend/：Flask 后端 + rqalpha 批量回测（Python 3.10 venv：backend/.venv）
   - frontend/：Vue3 前端（dev server :8080）
   - docs/：设计与文档（vibe-trading-integration.md 等）
   - AGENTS.md：项目规约（Git 身份、Docker 重启纪律等，以该文件现文为准）
 
 ## 常用操作
-- 后端测试：cd backtest && .venv/bin/python -m unittest discover tests -v
-- 后端重启：backtest/restart.sh（gunicorn :54321；先确认无批次在跑：
+- 后端测试：cd backend && .venv/bin/python -m unittest discover tests -v
+- 后端重启：backend/restart.sh（gunicorn :54321；先确认无批次在跑：
   mcp__meridian__batch_status）
 - 单策略重跑：mcp__meridian__trigger_rerun_strategy；批量：mcp__meridian__trigger_batch
 - 失败诊断第一手证据：mcp__meridian__get_run_log（完整 traceback）
@@ -130,7 +130,7 @@ def _project_root() -> str:
     root = cfg.get("AGENT_PROJECT_ROOT") or ""
     if root:
         return root
-    # backtest/app/agent/runner.py → 仓库根 = parents[3]
+    # backend/app/agent/runner.py → 仓库根 = parents[3]
     return str(Path(__file__).resolve().parents[3])
 
 
@@ -213,19 +213,19 @@ def _claude_bin() -> str:
 def _mcp_config_path() -> str:
     """生成/复用 meridian-mcp 的 stdio 注册配置（claude --mcp-config）。"""
     p = _AGENT_HOME / "agent-mcp.json"
-    # runner.py 位于 backtest/app/agent/ → backtest 根 = parents[2]
-    backtest_root = Path(__file__).resolve().parents[2]
+    # runner.py 位于 backend/app/agent/ → 后端根 = parents[2]
+    backend_root = Path(__file__).resolve().parents[2]
     base_dir = Path(os.environ.get("BACKTEST_BASE_DIR")
-                    or backtest_root / ".local_storage")
+                    or backend_root / ".local_storage")
     cfg = {"mcpServers": {"meridian": {
         "type": "stdio",
-        "command": str(backtest_root / ".venv" / "bin" / "python"),
+        "command": str(backend_root / ".venv" / "bin" / "python"),
         "args": ["-m", "app.mcp_server"],
         "env": {
             "BACKTEST_BASE_DIR": str(base_dir),
             "RQALPHA_BUNDLE_PATH": os.environ.get(
                 "RQALPHA_BUNDLE_PATH", str(Path.home() / ".rqalpha" / "bundle")),
-            "PYTHONPATH": str(backtest_root),
+            "PYTHONPATH": str(backend_root),
         },
     }}}
     if not p.exists() or json.loads(p.read_text(encoding="utf-8")) != cfg:

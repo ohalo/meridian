@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """数据库抽象层手工冒烟脚本（非 unittest 用例——故不叫 test_*）。
 
-T7 正名：原 backtest/test_database_abstraction.py 是打真实库的 print
-脚本却顶着 test_* 文件名，裸 `python -m unittest discover`（从 backtest/
+T7 正名：原 backend/test_database_abstraction.py 是打真实库的 print
+脚本却顶着 test_* 文件名，裸 `python -m unittest discover`（从 backend/
 根目录）或 pytest 都会把它收进收集面。实际上它一直在基线命令
 `discover -s tests` 的起始目录之外、不计入用例数；其价值是「部署/迁移
 后对真实本地库手工核验三库连通与内容」，与 tests/ 内对 app/database
 的断言式覆盖（tempdir 隔离、CI 可跑）互补，不互相替代。
 
-手工运行（在 backtest/ 目录下，需本地库已有真实数据）：
+手工运行（在 backend/ 目录下，需本地库已有真实数据）：
     .venv/bin/python scripts/db_abstraction_check.py
 检查项：get_db_type；market_data（表清单 / market_data_tasks 行数 /
 cron 配置）；auth（users 行数）；backtest_meta（表清单）。
@@ -17,7 +17,7 @@ cron 配置）；auth（users 行数）；backtest_meta（表清单）。
 import sys
 from pathlib import Path
 
-# scripts/ → backtest/（app 包的导入根）
+# scripts/ → backend/（app 包的导入根）
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from flask import Flask

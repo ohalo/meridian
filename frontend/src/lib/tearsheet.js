@@ -1,7 +1,7 @@
 /**
  * 报告「绩效」tearsheet 纯函数（计划 C T9）——零框架依赖，浏览器 ESM 与 node 直跑。
  *
- * 口径与后端对齐（改口径先对齐 backtest/app/report/*，勿单边改）：
+ * 口径与后端对齐（改口径先对齐 backend/app/report/*，勿单边改）：
  * - 年化 252：attribution.DEFAULT_BARS_PER_YEAR / risk_xray.PERIODS_PER_YEAR /
  *   validation.PERIODS_PER_YEAR 同值；
  *   夏普 = mean/std(ddof=1)×√252（validation._sharpe 同口径），

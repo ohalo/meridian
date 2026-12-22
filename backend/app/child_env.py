@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """子进程 env 脱敏（纵深防御，与鉴权开关无关）。
 
-backtest/batch/paper 三条执行链都会 subprocess 拉起 rqalpha（或平台
+回测 / 批量 / 模拟三条执行链都会 subprocess 拉起 rqalpha（或平台
 runner）执行**用户可控的策略代码**。策略代码里一行
 ``os.environ["DB_PASSWORD"]`` 就能把服务端机密读走——因此子进程 env
 不再全量继承 ``os.environ``，而是经 :func:`scrub_child_env` 剔除内部

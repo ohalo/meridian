@@ -388,7 +388,7 @@ export function fetchReportLibrary(params) {
     .then((res) => res.data);
 }
 
-// 统一报告分节端点（backtest/app/api/report_api.py，前缀 /api/reports）：
+// 统一报告分节端点（backend/app/api/report_api.py，前缀 /api/reports）：
 // section ∈ attribution | studio | validation | ohlcv（ohlcv 收可选
 // ?symbol=，缺省后端取 trades 首标的；主 payload 端点尚未上线，Hero/KPI/
 // 持仓仍走三 adapter 旧端点）。

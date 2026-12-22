@@ -1,4 +1,4 @@
-/* StrategyEditor 统一模式 mount spec（T4，docs/superpowers/plans/2026-12-19-unified-strategy-subsystem.md §1/§2）。
+/* StrategyEditor 统一模式 mount spec（T4，docs/archive/plans/2026-12-19-unified-strategy-subsystem.md §1/§2）。
    全部 API 走 vi.mock——不依赖后端在跑。覆盖：uuid 模式 load 走新端点、加载失败显式错误态
    （禁 DEFAULT_TEMPLATE 静默回落）、引擎徽渲染、can_rename 隐藏改名钮、409 toast、
    schema 驱动参数弹窗、report_path 回执跳转、cancellable 取消钮、history_view 目标、

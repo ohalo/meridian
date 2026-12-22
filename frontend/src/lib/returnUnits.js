@@ -7,7 +7,7 @@
  *   展示 ×100 转百分点；
  * - job：``extracted.json summary.total_returns`` = 分数，同上；
  * - paper：``paper_equity.return_pct`` = **百分点**——引擎入库前已
- *   ×100（backtest/app/paper/engine.py `(total_value-initial)/initial*100.0`、
+ *   ×100（backend/app/paper/engine.py `(total_value-initial)/initial*100.0`、
  *   runner.py 同式），且语义为**开账户起累计**收益（非「当日」）。
  *   直显，再乘 100 即 B1 事故（27.06 → +2706%）。
  * 参照系：PaperTrading.vue formatPct / PaperAccountDetail.vue fmtPct

@@ -13,7 +13,7 @@ services:
       # MYSQL_EXTRA_DATABASE: not needed, all tables in meridian
     volumes:
       - mariadb_data:/var/lib/mysql
-      - ./backtest/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -27,7 +27,7 @@ services:
     environment:
       MYSQL_PWD: ${MYSQL_ROOT_PASSWORD:-meridian_root_pass}
     volumes:
-      - ./backtest/db/init.sql:/init.sql:ro
+      - ./backend/db/init.sql:/init.sql:ro
     command: >
       sh -c "
       mariadb
@@ -44,7 +44,7 @@ services:
 
   backend:
     build:
-      context: ./backtest
+      context: ./backend
     image: meridian-backend
     environment:
       CONFIG_ENV: production
@@ -154,7 +154,7 @@ services:
 
   jupyter:
     build:
-      context: ./backtest
+      context: ./backend
     image: meridian-jupyter
     environment:
       # 硬失败由下方 command 的 ${JUPYTER_TOKEN:?...} 负责（compose 对

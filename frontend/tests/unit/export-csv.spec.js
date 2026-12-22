@@ -1,4 +1,4 @@
-/* exportCsv spec（W4 路 A，docs/superpowers/plans/2026-12-19-meridian-w4-brief.md §2）。
+/* exportCsv spec（W4 路 A，docs/archive/plans/2026-12-19-meridian-w4-brief.md §2）。
    钉：①表头取 label / 数据取 key / format(cell, row) 生效；②RFC4180 引号转义（逗号/引号/换行）；
    ③null/undefined → 空串；④CSV 注入防护（= + - @ 前导加单引号）；⑤数字原样、无千分位；
    ⑥空 rows 只出表头；⑦downloadCsv：BOM、文件名补 .csv、createObjectURL/a[download]/revokeObjectURL。

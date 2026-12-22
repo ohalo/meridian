@@ -1,5 +1,5 @@
 /* MarketData Overview 重写 spec（W2-A 路 A，规格
-   docs/superpowers/plans/2026-12-19-meridian-w2-marketdata-brief.md §1 契约 + §2 W2-A）。
+   docs/archive/plans/2026-12-19-meridian-w2-marketdata-brief.md §1 契约 + §2 W2-A）。
    钉：① 真实契约灌数后关键 DOM（doc-mast 规格行 / 头条带 / 品种覆盖 5 行 / 文件清单表）；
    ② 新能力：占比条 pct、龄期徽阈值（>7d warn、>30d danger）、formatSizeHuman 一位小数、
       表头三列升降排序、关键字即时过滤、合计行本地 reduce；

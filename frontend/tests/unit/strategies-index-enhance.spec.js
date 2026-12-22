@@ -1,4 +1,4 @@
-/* W3-B StrategiesIndex 增强批 spec（docs/superpowers/plans/2026-12-19-meridian-w3-brief.md §2 W3-B）。
+/* W3-B StrategiesIndex 增强批 spec（docs/archive/plans/2026-12-19-meridian-w3-brief.md §2 W3-B）。
    钉：①真契约灌数后报头/facet 带/目录组头在场，且 GET /api/strategies 调用串参数逐字未变
    （{limit:20, offset:0}，新能力零新增请求）；②总数口径诚实：窗口与全库分列、items.length
    不当总数；③engine/source/classification chip 即时本地过滤 + 计数 + 零值降静；④检索即时

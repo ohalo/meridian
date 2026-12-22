@@ -49,7 +49,7 @@
 
 **File Structure:**
 - Modify: `frontend/src/pages/StrategiesIndex.vue`（template 重排 + style 分区重写；script 冻结）
-- Modify: `docs/superpowers/plans/2026-12-18-meridian-5-sample.md`（本档，执行时勾选）
+- Modify: `docs/archive/plans/2026-12-18-meridian-5-sample.md`（本档，执行时勾选）
 - 不动：`frontend/src/router/index.js`、`api/strategies.js`、`components/AddPaperModal.vue`、弹窗/toast 样式区
 
 ---

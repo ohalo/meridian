@@ -13,7 +13,7 @@ cp .env.wsgi.example .env.wsgi
 如果线上进程的 `PATH` 不包含 `rqalpha`，可以在 `.env.wsgi` 显式设置：
 
 ```bash
-RQALPHA_COMMAND='/opt/meridian/backtest/.venv/bin/rqalpha'
+RQALPHA_COMMAND='/opt/meridian/backend/.venv/bin/rqalpha'
 ```
 
 ## 登录接口
@@ -512,7 +512,7 @@ curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/log?tail=4096" \
 - `JWT_EXPIRES_HOURS=24`
 - `SECRET_KEY=...`
 - `RQALPHA_BUNDLE_PATH=/home/app/.rqalpha/bundle`
-- `RQALPHA_COMMAND=`（可选，例：`/opt/meridian/backtest/.venv/bin/rqalpha` 或 `python -m rqalpha`）
+- `RQALPHA_COMMAND=`（可选，例：`/opt/meridian/backend/.venv/bin/rqalpha` 或 `python -m rqalpha`）
 - `BACKTEST_BASE_DIR=/home/app/rqalpha_platform_storage`
 - `BACKTEST_RENAME_DB_PATH=`（可选，默认 `<BACKTEST_BASE_DIR>/backtest_meta.sqlite3`）
 - `BACKTEST_TIMEOUT=900`

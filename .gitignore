@@ -1,13 +1,13 @@
 # Backend
-backtest/.env.wsgi
-backtest/.jupyter/
-backtest/.gunicorn/
-backtest/research/notebooks/
-backtest/.venv/
-backtest/__pycache__/
-backtest/*.py[cod]
-backtest/package-lock.json
-backtest/auth.sqlite3
+backend/.env.wsgi
+backend/.jupyter/
+backend/.gunicorn/
+backend/research/notebooks/
+backend/.venv/
+backend/__pycache__/
+backend/*.py[cod]
+backend/package-lock.json
+backend/auth.sqlite3
 
 # Frontend
 frontend/node_modules/
@@ -38,9 +38,9 @@ outputs/
 bmad.log
 
 # VnPy source archives (installed via Dockerfile)
-backtest/vnpy-*/
-backtest/vnpy_ctp/
-backtest/*.tar.gz
+backend/vnpy-*/
+backend/vnpy_ctp/
+backend/*.tar.gz
 
 .bmad-temp/
 .bmad-cache/
@@ -71,7 +71,7 @@ __pycache__/
 *.sqlite3-shm
 
 # 本地运行数据与临时语料
-backtest/.local_storage/
+backend/.local_storage/
 corpus/
 
 # vibe-trading 集成共享数据（导出产物，不入库）
