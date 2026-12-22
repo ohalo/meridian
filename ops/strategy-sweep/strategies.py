@@ -28,7 +28,10 @@ def init(context):
 
 def handle_bar(context, bar_dict):
     for s in UNIVERSE:
-        c = history_bars(s, ${need}, "1d", "close")
+        try:
+            c = history_bars(s, ${need}, "1d", "close")
+        except Exception:
+            continue
         if c is None or len(c) < ${need}:
             continue
         c = np.asarray(c, dtype=float)
@@ -51,8 +54,11 @@ def init(context):
 
 def handle_bar(context, bar_dict):
     for s in UNIVERSE:
-        c = history_bars(s, ${need}, "1d", "close")
-        v = history_bars(s, ${need}, "1d", "volume")
+        try:
+            c = history_bars(s, ${need}, "1d", "close")
+            v = history_bars(s, ${need}, "1d", "volume")
+        except Exception:
+            continue
         if c is None or v is None or len(c) < ${need} or len(v) < ${need}:
             continue
         c = np.asarray(c, dtype=float)
@@ -82,7 +88,10 @@ def handle_bar(context, bar_dict):
         return
     scored = []
     for s in UNIVERSE:
-        c = history_bars(s, LOOK + 1, "1d", "close")
+        try:
+            c = history_bars(s, LOOK + 1, "1d", "close")
+        except Exception:
+            continue
         if c is None or len(c) < LOOK + 1:
             continue
         c = np.asarray(c, dtype=float)
@@ -92,9 +101,14 @@ def handle_bar(context, bar_dict):
         return
     scored.sort(reverse=True)
     picks = [s for m, s in scored[:HOLD] if m > ABSMIN]
-    if not picks and DEF is not None and history_bars(DEF, 2, "1d", "close") is not None:
-        context.seen.add(DEF)
-        picks = [DEF]
+    if not picks and DEF is not None:
+        try:
+            ok_def = history_bars(DEF, 2, "1d", "close") is not None
+        except Exception:
+            ok_def = False
+        if ok_def:
+            context.seen.add(DEF)
+            picks = [DEF]
     frac = 0.98 / len(picks) if picks else 0.0
     for s in picks:
         order_target_percent(s, frac)
@@ -119,7 +133,10 @@ def handle_bar(context, bar_dict):
         return
     scored = []
     for s in UNIVERSE:
-        c = history_bars(s, LOOK + 1, "1d", "close")
+        try:
+            c = history_bars(s, LOOK + 1, "1d", "close")
+        except Exception:
+            continue
         if c is None or len(c) < LOOK + 1:
             continue
         c = np.asarray(c, dtype=float)
@@ -219,9 +236,12 @@ def init(context):
 def handle_bar(context, bar_dict):
     need = max(context.ma, 15) + 1
     for s in UNIVERSE:
-        h = history_bars(s, need, "1d", "high")
-        l = history_bars(s, need, "1d", "low")
-        c = history_bars(s, need, "1d", "close")
+        try:
+            h = history_bars(s, need, "1d", "high")
+            l = history_bars(s, need, "1d", "low")
+            c = history_bars(s, need, "1d", "close")
+        except Exception:
+            continue
         if h is None or l is None or c is None or min(len(h), len(l), len(c)) < need:
             continue
         h = np.asarray(h, dtype=float)
