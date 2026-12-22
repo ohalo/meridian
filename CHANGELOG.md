@@ -8,6 +8,9 @@
   上下文、CI、`.gitignore`、`deploy/deploy.sh` 改动范围规则（`backend/*`）、
   文档与代码注释同批改；`app/backtest/`（领域包）、`/api/backtest/*`（路由）、
   `BACKTEST_*`（配置契约，repo 外 vibe-trading MCP 也在用）本轮不改，见 README。
+- **忽略规则集中**：删除 `backend/.gitignore`（工具生成的模板，含 Java/Maven/视频等无关条目且与根重复），
+  有效规则并入根 `.gitignore`（新增 `*.pem`/`*.key`/`*.crt`、`*.db`/`*.log`、`.env.*` + `!.env.*.example`
+  放行模板、`node_modules/` 等通用项），今后忽略策略只看根目录一处。
 
 - **改名「子午 Meridian」**：展示层（浏览器标题/引导页/圆标/favicon）、工程层（frontend
   package name、serve-dist）、运行时层（DB/用户/密码默认值 `meridian*`、

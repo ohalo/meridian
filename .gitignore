@@ -1,96 +1,105 @@
-# Backend
-backend/.env.wsgi
-backend/.jupyter/
-backend/.gunicorn/
-backend/research/notebooks/
-backend/.venv/
-backend/__pycache__/
-backend/*.py[cod]
-backend/package-lock.json
-backend/auth.sqlite3
+# 忽略策略集中在本文件：backend/ 下曾另有一份工具生成的 .gitignore（Java/Maven/
+# 视频等无关条目 + 与根重复的规则），2026-12-22 已并入此处并删除，别再新建。
 
-# Frontend
-frontend/node_modules/
+# =====================
+# Python / 后端
+# =====================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+instance/
+.pytest_cache/
+.tox/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# =====================
+# 前端
+# =====================
+node_modules/
 frontend/dist/
-frontend/.env
-frontend/.env.*
 frontend/.npm-cache/
 frontend/.local/
 frontend/build_log*.txt
 
-# Root env
+# =====================
+# 环境变量与机密（模板一律以 .example 结尾，显式放行）
+# =====================
 .env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.crt
 
-# OS / editor
+# =====================
+# 运行数据 / 本地缓存（卷内容，绝不入库）
+# =====================
+data/
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
+logs/
+backend/.local_storage/
+backend/research/notebooks/
+.jupyter/
+.gunicorn/
+.ipynb_checkpoints
+backend/package-lock.json
+backend/vnpy-*/
+backend/vnpy_ctp/
+backend/*.tar.gz
+corpus/
+shared/
+
+# =====================
+# OS / 编辑器
+# =====================
 .DS_Store
 Thumbs.db
 ._*
 .vscode/
 .idea/
+*.swp
+*.swo
 
+# =====================
+# 工具产物与历史沿革
+# =====================
 artifacts/
 outputs/
 # 锚定根级：无前导斜杠会让 git 按任意深度目录名匹配，曾吞掉 frontend/src/components/reports/（2026-12-19 审③ C-1）
 /reports/
-
-# 临时文件
 .bmad-state.json
 bmad.log
-
-# VnPy source archives (installed via Dockerfile)
-backend/vnpy-*/
-backend/vnpy_ctp/
-backend/*.tar.gz
-
+*.bmad.log
 .bmad-temp/
 .bmad-cache/
-*.bmad.log
-
-# =====================
-# Claude
-# =====================
-
 .claude
 .claude/cache/
 .claude/tmp/
-
-# BMAD output & config
 _bmad/
 _bmad-output/
-
-# =====================
-# 运行数据与本地环境（2026-12-14 补充）
-# =====================
-.venv/
-data/
-__pycache__/
-*.pyc
-.pytest_cache/
-*.sqlite3
-*.sqlite3-wal
-*.sqlite3-shm
-
-# 本地运行数据与临时语料
-backend/.local_storage/
-corpus/
-
-# vibe-trading 集成共享数据（导出产物，不入库）
-shared/
-
-# =====================
-# T6 死代码防再生（2026-12-17）
-# =====================
-# 备份残留（如 App.vue.back）
+.superpowers/
+# 死代码防再生：备份残留 / 临时页 / 试验脚本目录
 *.back
-# frontend 根级临时页（如 temp_homepage.vue）
 /frontend/temp_*.vue
-# 仓库根级试验脚本目录/文件（如 celue20260727/）
 /celue*/
 /celue*.py
 
-# Visual companion mockups (brainstorming)
-.superpowers/
-
-# NAS 自动部署本地状态（不进 git）
+# =====================
+# NAS 自动部署现场状态（不进 git）
+# =====================
 deploy/deploy.env
 deploy-logs/
