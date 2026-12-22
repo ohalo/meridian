@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### 2026-12-22 · 全天候分笔策略工厂与部署链路订正
+
+- **全天候分笔策略**：新增 `scripts/tick_alltime_strategy.py`（jq `handle_data` 每分钟驱动，
+  真实可成交时段 9:30–11:30 / 13:00–15:00 内任意分钟按信号买卖，状态机 + 目标仓位差分
+  杜绝重复下单，T+1 由 broker 保证）。替换旧版锁死 14:30 买 / 次日 09:30 卖的
+  `tick_tail_strategy.py`（保留留档）。策略经 API 部署为 `TICK-ALLTIME`（jq，编译通过），
+  绑定 tick 模拟盘账户 `bee871d0…`（10 万 / 5 秒快照 / T+1 / running）。
+- **参数优化（1 年样本）**：新增 `scripts/daily_bar_store.py` 同步 42 只 × 243 交易日日线
+  （free-quote 腾讯源，分钟库受 1023 根上限无法补长历史）；`tick_alltime_optimize.py` /
+  `tick_alltime_optimize_daily.py` 15 组参数对比 + 前后半段稳健性检验。22 日样本全负、
+  1 年样本基线转正，选定 D 方案（止损 -5% / 止盈 +6%，回撤最低、夏普最高、前后半段双正），
+  已落地实盘策略。`tick_alltime_replay.py` 为 5 分钟 bar 离线回放引擎。
+- **部署链路文档订正**：README 新增「NAS 自动部署（GitHub → Gitea → NAS）」小节；
+  `docs/auto-deploy.md` 修正过时架构——原文"本机双写 + 反对 Gitea mirror"与实际不符，
+  改为 Gitea mirror + `mirror-sync` 实测流程，并记录 mirror-sync 异步时延需轮询 SHA、
+  不动则重试的经验。提交 `3e68ae1` / `a3f1fd3` / `5a05bb2`，经 GitHub → Gitea 同步。
+- **忽略规则**：`.gitignore` 新增 `.workbuddy/`（本地工作日志不进 git）。
+
 - **目录命名收口**：`backtest/`→`backend/`（与 `frontend/` 对仗，它承载的是整个
   后端服务而非只有回测）、根 `script/` 并入 `scripts/`（此前两个名字只差一个 s）、
   `images/`→`docs/assets/`、`docs/superpowers/`→`docs/archive/`。compose 构建
