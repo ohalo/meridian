@@ -89,11 +89,15 @@ def handle_bar(context, bar_dict):
         return
     scored.sort(reverse=True)
     picks = [s for m, s in scored[:HOLD] if m > ABSMIN]
-    if not picks and DEF is not None:
+    if not picks and DEF is not None and history_bars(DEF, 2, "1d", "close") is not None:
         picks = [DEF]
     frac = 0.98 / len(picks) if picks else 0.0
-    for s in list(UNIVERSE) + ([DEF] if DEF is not None else []):
-        order_target_percent(s, frac if s in picks else 0.0)
+    universe = list(UNIVERSE) + ([DEF] if DEF is not None else [])
+    for s in picks:
+        order_target_percent(s, frac)
+    for s in universe:
+        if s not in picks and context.portfolio.positions[s].quantity > 0:
+            order_target_percent(s, 0.0)
 ''')
 
 LOWVOL_TMPL = Template('''# ${name}：${desc}
@@ -123,8 +127,11 @@ def handle_bar(context, bar_dict):
     scored.sort(reverse=True)
     picks = [s for _, s in scored[:HOLD]]
     frac = 0.98 / len(picks)
+    for s in picks:
+        order_target_percent(s, frac)
     for s in UNIVERSE:
-        order_target_percent(s, frac if s in picks else 0.0)
+        if s not in picks and context.portfolio.positions[s].quantity > 0:
+            order_target_percent(s, 0.0)
 ''')
 
 DEF_TREND_TMPL = Template('''# ${name}：${desc}

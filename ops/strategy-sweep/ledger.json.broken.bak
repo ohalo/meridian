@@ -1,0 +1,293 @@
+{
+ "strategies": {
+  "S01-ETF_MA_5x20": {
+   "uuid": "f96ddeeee8bb43ea8a392b4be6701120",
+   "compiled": true
+  },
+  "S01-ETF_MA_10x60": {
+   "uuid": "4c0dbbd446f24ca2a2e2ed1ac4891d89",
+   "compiled": true
+  },
+  "S14-STK_MA_5x20": {
+   "uuid": "157ae3775fb04fb19df64b10deb6bc69",
+   "compiled": true
+  },
+  "S14-STK_MA_10x60": {
+   "uuid": "cc70caf83f5347058b744dd4b34eb038",
+   "compiled": true
+  },
+  "S02-ETF_ROT_w20h1": {
+   "uuid": "aa0250c5ea924eeb849654cd031b9e93",
+   "compiled": true
+  },
+  "S02-ETF_ROT_w60h2": {
+   "uuid": "68c92672c69d43868fe8ea30c9283689",
+   "compiled": true
+  },
+  "S13-STK_MOM_20r5": {
+   "uuid": "671d807444634e388a2788e9af7b246b",
+   "compiled": true
+  },
+  "S13-STK_MOM_60r20": {
+   "uuid": "b2d72542a40a4922a46ce70f16c671a5",
+   "compiled": true
+  },
+  "S11-ETF_GOLD_20": {
+   "uuid": "bffab37fa98e4fca96088404202802ac",
+   "compiled": true
+  },
+  "S11-ETF_GOLD_60pos": {
+   "uuid": "382bc5fcc8ca4b3db6b1806ed3486898",
+   "compiled": true
+  },
+  "S03-ETF_DEF_MA200": {
+   "uuid": "91bcbe406e9c4b4f874530e54f8844e2",
+   "compiled": true
+  },
+  "S03-ETF_DEF_MA60": {
+   "uuid": "e2d2dc8e493e4d59870ee08fc143409b",
+   "compiled": true
+  },
+  "S04-ETF_SECT_m20": {
+   "uuid": "2f5d3e375b4b4f28a24717752ae98109",
+   "compiled": true
+  },
+  "S04-ETF_SECT_m60": {
+   "uuid": "5d3293aed6e2430aa74784729b70b861",
+   "compiled": true
+  },
+  "S05-ETF_BOLL_20x20": {
+   "uuid": "36d8400581474901bc535864b92e1623",
+   "compiled": true
+  },
+  "S05-ETF_BOLL_60x20": {
+   "uuid": "067688414c414d45b084c2e4ae313877",
+   "compiled": true
+  },
+  "S16-STK_BOLL_20x20": {
+   "uuid": "d32624b0a3e94a7f9d55abb6ca49e685",
+   "compiled": true
+  },
+  "S16-STK_BOLL_10x15": {
+   "uuid": "bc31fe3a875943e980bd5f4421ef421e",
+   "compiled": true
+  },
+  "S06-ETF_MACD_12_26_9": {
+   "uuid": "a6155dc29a274d3a8fffae362440a2d3",
+   "compiled": true
+  },
+  "S06-ETF_MACD_5_35_5": {
+   "uuid": "14cadc1ef4334747a92f8ca375fb3f58",
+   "compiled": true
+  },
+  "S07-ETF_RSI_2_10_50": {
+   "uuid": "9fc15c838fd843668c4912fc0b9b85c8",
+   "compiled": true
+  },
+  "S07-ETF_RSI_5_15_60": {
+   "uuid": "6d8e763c2ba84dcfa21290fea98dc35b",
+   "compiled": true
+  },
+  "S15-STK_RSI_2_5_70": {
+   "uuid": "7bd704c87aaa4986bd094066dcdba5bd",
+   "compiled": true
+  },
+  "S15-STK_RSI_3_10_70": {
+   "uuid": "18e60a073e2e446ca99aa788a3e8bf2f",
+   "compiled": true
+  },
+  "S08-ETF_GRID_3": {
+   "uuid": "4fbb963cad1942c9abedb3ade9325c9d",
+   "compiled": true
+  },
+  "S08-ETF_GRID_5": {
+   "uuid": "fea4bee4dcff4b509b2d9495cdf49ccc",
+   "compiled": true
+  },
+  "S09-ETF_DONCH_20_10": {
+   "uuid": "dbdcc22ef133461790775f7b67b6afee",
+   "compiled": true
+  },
+  "S09-ETF_DONCH_55_20": {
+   "uuid": "e1f730e0ef5943398b8a43bd6ba07d51",
+   "compiled": true
+  },
+  "S18-STK_DONCH_20_10": {
+   "uuid": "89a8fb4dd9f1430bbc77d162611651b6",
+   "compiled": true
+  },
+  "S18-STK_DONCH_55_20": {
+   "uuid": "b6754d9c04474202ba207e4c3e8f74c1",
+   "compiled": true
+  },
+  "S10-ETF_ATR_20_20": {
+   "uuid": "7d50130b7d35498aaa95feb5d4102ef6",
+   "compiled": true
+  },
+  "S10-ETF_ATR_60_30": {
+   "uuid": "3cf9f02605904000b82a610d1d37bb2c",
+   "compiled": true
+  },
+  "S19-STK_ATR_20_25": {
+   "uuid": "9ed1ee73ed8747fbb74e600f1d4b6265",
+   "compiled": true
+  },
+  "S19-STK_ATR_10_20": {
+   "uuid": "9d82a1d85b5e4bdbbc303fe2cec0d133",
+   "compiled": true
+  },
+  "S12-ETF_VOL_30": {
+   "uuid": "63b8f074b2834f9e98fc69a105c5abf6",
+   "compiled": true
+  },
+  "S12-ETF_VOL_40": {
+   "uuid": "e3f689dad8b041a9a7bf777dfd2ecfcf",
+   "compiled": true
+  },
+  "S17-STK_BREAK_20_15": {
+   "uuid": "72395d8d6d3e4489b4be7b0ba4294205",
+   "compiled": true
+  },
+  "S17-STK_BREAK_60_20": {
+   "uuid": "e7e689d50e344340961585027f086489",
+   "compiled": true
+  },
+  "S20-STK_MR_5": {
+   "uuid": "6c36b04c11644612913f610964bcb28a",
+   "compiled": true
+  },
+  "S20-STK_MR_3": {
+   "uuid": "749da5555bc5402f9890889cab9ecb5b",
+   "compiled": true
+  },
+  "S21-STK_NEWHI_10": {
+   "uuid": "348f4b4b60484cb1861a8a99a1cfab3a",
+   "compiled": true
+  },
+  "S21-STK_NEWHI_20": {
+   "uuid": "8484ad93e7714a4991f4726f5faa00ff",
+   "compiled": true
+  },
+  "S22-STK_LOVOL_20h3": {
+   "uuid": "fcf95008d9a94147bf25d1864a18ec8b",
+   "compiled": true
+  },
+  "S22-STK_LOVOL_60h2": {
+   "uuid": "895091f804ef4db3bc40bca482a50d00",
+   "compiled": true
+  },
+  "S23-STK_STOP_8": {
+   "uuid": "906eab2de6c645fe9ccb4ed047c0b89d",
+   "compiled": true
+  },
+  "S23-STK_STOP_5": {
+   "uuid": "2c49e4e5004447528e17cbf5420db29d",
+   "compiled": true
+  },
+  "S24-STK_VOLUP_3": {
+   "uuid": "df29d78eb5b34ed6806e64ed07bf286f",
+   "compiled": true
+  },
+  "S24-STK_VOLUP_5": {
+   "uuid": "868bea7c3e084fd6b237d24744cf1362",
+   "compiled": true
+  }
+ },
+ "runs": {
+  "S01-ETF_MA_5x20|2019-01-01": {
+   "job_id": "ee90745bbc49467685ddb6efdbed4e6d",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.001966151199999544,
+    "annualized_returns": 0.00034001909514125295,
+    "max_drawdown": 0.20684152556794486,
+    "sharpe": -0.33411297146415014,
+    "win_rate": 0.2445054945054945,
+    "trades_total": 103
+   }
+  },
+  "S02-ETF_ROT_w20h1|2019-01-01": {
+   "job_id": "145f049fe3984f8e9195f00f05447a27",
+   "status": "FAILED",
+   "log": "t = UNREPRESENTABLE VALUE\\n    --> scored = [(-0.09099126242844235, '510300.XSHG'), (-0.08678541839270926, '510500.XSHG'), (-0.10076335877862608, '159915.XSHE')]\\n    --> s = '588000.XSHG'\\n    --> c = array([1.31 , 1.315, 1.315, 1.28 , 1.275, 1.264, 1.277, 1.276, 1.286,\\n       1.248, 1.24 , 1.232, 1.209, 1.219, 1.213, 1.226, 1.217, 1.211,\\n       1.192, 1.194, ...\\n\\nRQInvalidArgument: invalid order_book_id/instrument, expected a listed order_book_id/instrument, got 588000.XSHG (type: <class 'str'>)\\n\",\"job_id\":\"145f049fe3984f8e9195f00f05447a27\",\"next_offset\":8886,\"offset\":5886,\"size\":8886}\n"
+  },
+  "S03-ETF_DEF_MA60|2019-01-01": {
+   "job_id": "1dfb3a37a9924f2e95253b10efbdd419",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.06256416479999949,
+    "annualized_returns": 0.010558526837656457,
+    "max_drawdown": 0.15381186719806225,
+    "sharpe": -0.19787224267623169,
+    "win_rate": 0.6037087912087912,
+    "trades_total": 241
+   }
+  },
+  "S04-ETF_SECT_m20|2019-01-01": {
+   "job_id": "e97aeb39b5504a4da84d7d1713079109",
+   "status": "FAILED",
+   "log": " Context({bar_no = 1})\\n    --> bar_dict = UNREPRESENTABLE VALUE\\n    --> scored = [(-0.10075566750629716, '512880.XSHG'), (-0.19723618090452266, '512010.XSHG')]\\n    --> s = '516160.XSHG'\\n    --> c = array([1.592, 1.607, 1.616, 1.538, 1.477, 1.454, 1.477, 1.457, 1.471,\\n       1.438, 1.409, 1.396, 1.353, 1.335, 1.304, 1.337, 1.341, 1.33 ,\\n       1.318, 1.327, ...\\n\\nRQInvalidArgument: invalid order_book_id/instrument, expected a listed order_book_id/instrument, got 516160.XSHG (type: <class 'str'>)\\n\",\"job_id\":\"e97aeb39b5504a4da84d7d1713079109\",\"next_offset\":8769,\"offset\":5769,\"size\":8769}\n"
+  },
+  "S05-ETF_BOLL_60x20|2019-01-01": {
+   "job_id": "2b07680ee84a457bb57a5f93ac7fbcde",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.13780712080000002,
+    "annualized_returns": 0.022596233984668146,
+    "max_drawdown": 0.06058473586583055,
+    "sharpe": -0.14475614957966015,
+    "win_rate": 0.06593406593406594,
+    "trades_total": 26
+   }
+  },
+  "S06-ETF_MACD_5_35_5|2019-01-01": {
+   "job_id": "c9e5949b34744b7b892694b07aa534de",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.12045986600000069,
+    "annualized_returns": 0.019880669760472536,
+    "max_drawdown": 0.19885291513360928,
+    "sharpe": -0.07869615134114205,
+    "win_rate": 0.2541208791208791,
+    "trades_total": 210
+   }
+  },
+  "S07-ETF_RSI_2_10_50|2019-01-01": {
+   "job_id": "51df5460e16944c5b838884c47083fa5",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.08563820280000023,
+    "annualized_returns": 0.014322992996767425,
+    "max_drawdown": 0.071094356143248,
+    "sharpe": -0.2749219611149485,
+    "win_rate": 0.11675824175824176,
+    "trades_total": 184
+   }
+  },
+  "S08-ETF_GRID_5|2019-01-01": {
+   "job_id": "49657bcae0004ea68df8ce9b2812b363",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.12571732440000005,
+    "annualized_returns": 0.02070733008793435,
+    "max_drawdown": 0.14988542670791347,
+    "sharpe": -0.1202609642070351,
+    "win_rate": 0.49038461538461536,
+    "trades_total": 408
+   }
+  },
+  "S09-ETF_DONCH_55_20|2019-01-01": {
+   "job_id": "91a7da076d1d42018154d13fa0ea3f80",
+   "status": "FINISHED",
+   "metrics": {
+    "total_returns": 0.10074525440000004,
+    "annualized_returns": 0.016751980078532513,
+    "max_drawdown": 0.2472444665115402,
+    "sharpe": -0.07358788964829967,
+    "win_rate": 0.47458791208791207,
+    "trades_total": 1
+   }
+  }
+ },
+ "paper": {}
+}}

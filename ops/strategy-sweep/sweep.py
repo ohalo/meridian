@@ -14,32 +14,47 @@ POLL = 10
 METRIC_KEYS = ("total_returns", "annualized_returns", "max_drawdown", "sharpe", "win_rate")
 
 
+TERMINAL = ("FINISHED", "SUCCESS", "FAILED", "CANCELLED", "NO_TRADE")
+
+
+def _finish(rec, job):
+    res = m.run_result(job)
+    s = res.get("summary") or {}
+    rec["metrics"] = {k: s.get(k) for k in METRIC_KEYS}
+    rec["metrics"]["trades_total"] = res.get("trades_total")
+
+
 def _run_one(name, window):
-    """提交一次回测并轮询到终态，返回 ledger 记录。"""
+    """提交（或续跟已有 job）并轮询到终态；对瞬时 API 故障容错，绝不抛出。"""
     key = f"{name}|{window[0]}"
-    led = m.load_ledger()
+    prev = m.load_ledger()["runs"].get(key) or {}
+    rec = {"status": "ERROR", "log": ""}
     try:
-        r = m.submit_run(name, *window)
-        job = r.get("job_id")
-        rec = {"job_id": job, "status": "SUBMITTED"}
+        if prev.get("job_id") and prev.get("status", "").upper() not in TERMINAL:
+            job, rec = prev["job_id"], dict(prev)  # 续跟已提交任务，不重复提交
+        else:
+            job = m.submit_run(name, *window).get("job_id")
+            rec = {"job_id": job, "status": "SUBMITTED", "log": ""}
         t0 = time.time()
         while time.time() - t0 < RUN_TIMEOUT:
             time.sleep(POLL)
-            st = m.run_status(job).get("status", "")
+            try:
+                st = m.run_status(job).get("status", "")
+            except BaseException as e:  # 瞬时故障继续轮询，不杀线程
+                rec["log"] = (rec.get("log", "") + " poll:" + repr(e)[:120])[-400:]
+                continue
+            if not st:
+                continue
             rec["status"] = st
-            if st.upper() in ("FINISHED", "SUCCESS", "FAILED", "CANCELLED", "NO_TRADE"):
+            if st.upper() in TERMINAL:
                 break
         if rec["status"].upper() in ("FINISHED", "SUCCESS"):
-            res = m.run_result(job)
-            s = res.get("summary") or {}
-            rec["metrics"] = {k: s.get(k) for k in METRIC_KEYS}
-            rec["metrics"]["trades_total"] = res.get("trades_total")
-        else:
+            _finish(rec, job)
+        elif not rec.get("log"):
             rec["log"] = m.run_log_tail(job)[-600:]
-    except Exception as e:
-        rec = {"status": "ERROR", "log": repr(e)[:600]}
-    led["runs"][key] = rec
-    m.save_ledger(led)
+    except BaseException as e:
+        rec["log"] = (rec.get("log", "") + " " + repr(e)[:400])[-600:]
+    m.update_ledger(lambda led: led["runs"].__setitem__(key, rec))
     return key, rec["status"]
 
 
@@ -79,8 +94,8 @@ def cmd_backtest(window_key):
         names = led.get("stage", {}).get("in_sample", [])
     todo = [n for n in names if led["runs"].get(f"{n}|{window[0]}", {}).get("status", "").upper()
             not in ("FINISHED", "SUCCESS")]
-    print(f"window={window_key} total={len(names)} todo={len(todo)} concurrency=2")
-    done = m.run_pool(todo, lambda n: _run_one(n, window), concurrency=2)
+    print(f"window={window_key} total={len(names)} todo={len(todo)} concurrency=1")
+    done = m.run_pool(todo, lambda n: _run_one(n, window), concurrency=1)
     ok = sum(1 for _, st in done if st.upper() in ("FINISHED", "SUCCESS"))
     print(f"{window_key} done={len(done)} ok={ok}")
 
@@ -165,6 +180,54 @@ def cmd_paper():
         time.sleep(1)
 
 
+def cmd_update():
+    """把本地生成器的最新源码同步到 NAS（重传 code + 重编译），不新建。"""
+    led = m.load_ledger()
+    fails = []
+    for name, code in build_all().items():
+        uuid = (led["strategies"].get(name) or {}).get("uuid")
+        if not uuid:
+            fails.append((name, "no uuid")); continue
+        m.req("POST", f"/api/strategies/{uuid}/code", {"code": code})
+        c = m.compile_strategy(uuid)
+        led["strategies"][name]["compiled"] = bool(c.get("ok"))
+        if not c.get("ok"):
+            fails.append((name, c.get("diagnostics")))
+        m.save_ledger(led)
+    print(f"updated={len(build_all())} compile_fail={len(fails)}", fails[:5])
+
+
+def cmd_recover():
+    """从服务端找回本轮已提交但未入台账的回测（success 直接收结果，running 续跟）。"""
+    led = m.load_ledger()
+    cut = time.time() - 8 * 3600  # 本轮 sweep 从今天午后开始
+    adopted = resumed = 0
+    for name in sorted(led["strategies"]):
+        key = f"{name}|{IN[0]}"
+        rec = led["runs"].get(key) or {}
+        if rec.get("status", "").upper() in ("FINISHED", "SUCCESS"):
+            continue
+        rows = m.req("GET", f"/api/runs?strategy_id={urllib.parse.quote(name, safe='')}&limit=10").get("runs", [])
+        for row in rows:
+            if (row.get("created_at") or 0) < cut:
+                continue
+            if row.get("status") in ("success", "finished"):
+                new = {"job_id": row.get("job_id"), "status": "FINISHED", "log": ""}
+                try:
+                    _finish(new, row["job_id"])
+                except BaseException as e:
+                    new["log"] = repr(e)[:200]
+                led["runs"][key] = new
+                adopted += 1
+                break
+            if row.get("status") in ("running", "queued") and not rec.get("job_id"):
+                led["runs"][key] = {"job_id": row.get("job_id"), "status": row["status"], "log": ""}
+                resumed += 1
+                break
+    m.save_ledger(led)
+    print(f"recovered: adopted={adopted} resumed={resumed}")
+
+
 def cmd_verify():
     led = m.load_ledger()
     for key, rec in led["runs"].items():
@@ -194,9 +257,9 @@ def cmd_status():
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["register", "main", "filter-in", "oos", "rank",
-                                   "paper", "verify", "status"])
+                                   "paper", "verify", "status", "recover", "update"])
     a = p.parse_args()
-    {"register": cmd_register,
+    {"register": cmd_register, "recover": cmd_recover, "update": cmd_update,
      "main": lambda: cmd_backtest("in"),
      "filter-in": lambda: cmd_filter_in(top=24, mdd=0.35, min_trades=10),
      "oos": lambda: cmd_backtest("oos"),

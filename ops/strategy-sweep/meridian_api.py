@@ -1,9 +1,10 @@
 """Meridian REST 客户端（stdlib only）+ JSON 台账。"""
-import json, os, time, urllib.request, urllib.error
+import json, os, threading, time, urllib.request, urllib.error
 
 BASE = os.environ.get("MERIDIAN_BASE", "http://192.168.3.167:8088")
 LEDGER = os.path.join(os.path.dirname(__file__), "ledger.json")
-MAX_UNREACHABLE = 3  # 连续不可达次数上限，超过即中止（spec：错误处理）
+MAX_UNREACHABLE = 8  # NAS 过载时容忍瞬时不可达（backoff 封顶 30s）
+_LEDGER_LOCK = threading.Lock()
 
 
 def req(method, path, body=None, timeout=60, _tries=0):
@@ -20,18 +21,54 @@ def req(method, path, body=None, timeout=60, _tries=0):
     except (urllib.error.URLError, TimeoutError) as e:
         if _tries >= MAX_UNREACHABLE:
             raise SystemExit(f"API 连续 {MAX_UNREACHABLE} 次不可达，中止: {e}")
-        time.sleep(5 * (_tries + 1))
+        time.sleep(min(30, 5 * (_tries + 1)))
         return req(method, path, body, timeout, _tries + 1)
 
 
 def load_ledger():
-    if os.path.exists(LEDGER):
-        return json.load(open(LEDGER))
-    return {"strategies": {}, "runs": {}, "paper": {}}
+    """读台账；容忍历史上被并发写坏的文件（多段 JSON 拼接）——raw_decode 逐段合并。"""
+    empty = {"strategies": {}, "runs": {}, "paper": {}}
+    if not os.path.exists(LEDGER):
+        return empty
+    raw = open(LEDGER).read()
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        bak = LEDGER + ".broken.bak"
+        if not os.path.exists(bak):
+            open(bak, "w").write(raw)
+        d = dict(empty)
+        dec = json.JSONDecoder()
+        idx = 0
+        while idx < len(raw):
+            try:
+                obj, end = dec.raw_decode(raw, idx)
+            except json.JSONDecodeError:
+                idx += 1
+                continue
+            for k in ("strategies", "runs", "paper"):
+                for kk, vv in (obj.get(k) or {}).items():
+                    if k == "runs":
+                        prev = d[k].get(kk) or {}
+                        if prev.get("status", "").upper() in ("FINISHED", "SUCCESS") \
+                           and vv.get("status", "").upper() not in ("FINISHED", "SUCCESS"):
+                            continue
+                    d[k][kk] = vv
+            idx = end
+        return d
+
+
+def update_ledger(mutate):
+    """加锁的读-改-写（线程安全）。"""
+    with _LEDGER_LOCK:
+        d = load_ledger()
+        mutate(d)
+        save_ledger(d)
+        return d
 
 
 def save_ledger(d):
-    tmp = LEDGER + ".tmp"
+    tmp = f"{LEDGER}.{os.getpid()}.{threading.get_ident()}.tmp"
     json.dump(d, open(tmp, "w"), ensure_ascii=False, indent=1)
     os.replace(tmp, LEDGER)
 
