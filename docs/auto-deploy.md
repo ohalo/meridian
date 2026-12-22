@@ -44,6 +44,21 @@ git push (main)  →  Gitea 裸仓库（本机双写 / 每小时 sync-github.sh 
                                                               └─ 健康检查（不过 → 回滚旧镜像 + 工作树退回）
 ```
 
+### 改动范围 → 动作（`deploy.sh` 的判定口径）
+
+| 改动路径 | 动作 |
+|------|------|
+| `backend/**`（豁免项除外） | 重建并重启 `backend` + `jupyter` |
+| `frontend/**`（豁免项除外） | 重建并重启 `frontend` |
+| `docker-compose.yml` | 三个服务全重建 |
+| `*.md` / `.gitignore` / `LICENSE` / `NOTICE`（任意层级） | 只更新代码，不重建不重启 |
+| `docs/**`、`deploy/*.sh`、`.env.example` 等 | 只更新代码，不重建不重启 |
+
+豁免只看**文件类型**不看目录：改 `backend/README.md`、删 `backend/.gitignore` 都不该
+让线上白重启一次（2026-12-22 踩过）；而 `backend/requirements.txt`、
+`frontend/package-lock.json`、`*/Dockerfile`、`backend/docker-entrypoint.sh` 这类
+真正影响镜像的仍照常触发（`*.txt` 特意**不在**豁免名单里，就是为了 requirements）。
+
 选「宿主 cron 轮询」而不是 Gitea webhook/Gitea Actions，是这台机器的现实约束（都实测过）：
 
 - **拉不到新镜像**：NAS 到 Docker Hub 不通（`docker pull docker:28` 超时），

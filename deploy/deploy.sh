@@ -126,6 +126,9 @@ DEPLOYER_CHANGED=0
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
+    # 先短路：文档与忽略规则对运行镜像零影响——嵌套在 backend/、frontend/ 里也
+    # 不该触发重建（2026-12-22 删 backend/.gitignore 曾白重启 backend+jupyter）
+    *.md|.gitignore|*/.gitignore|LICENSE|NOTICE) : ;;
     backend/*) SERVICES="$SERVICES $BACKEND_SERVICES" ;;
     frontend/*) SERVICES="$SERVICES $FRONTEND_SERVICES" ;;
     # compose 定义改动 = 两端运行期契约都变，三边都重建
