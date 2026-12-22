@@ -1,0 +1,939 @@
+[
+  {
+    "name": "G20261222-MA_CROSS-1",
+    "family": "MA_CROSS",
+    "params": {
+      "FAST": 5,
+      "SLOW": 20,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MA_CROSS-1 | family=MA_CROSS | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 5\nFRAC = 0.95\nSLOW = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        fp, fn = c[-FAST-1:-1].mean(), c[-FAST:].mean()\n        sp, sn = c[-SLOW-1:-1].mean(), c[-SLOW:].mean()\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and fp <= sp and fn > sn:\n            order_target_percent(s, FRAC)\n        elif q > 0 and fp >= sp and fn <= sn:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MA_CROSS\", \"p\": {\"FAST\": 5, \"FRAC\": 0.95, \"SLOW\": 20}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "90d33fdb224dfd24efa8d503fdaa3b3a5a2c774a2b0bcdadb7cbc7f789dca330",
+    "compiled": true,
+    "id": "879f711ca78f4d46b2ec9c4909c921b6"
+  },
+  {
+    "name": "G20261222-MA_CROSS-2",
+    "family": "MA_CROSS",
+    "params": {
+      "FAST": 10,
+      "SLOW": 60,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MA_CROSS-2 | family=MA_CROSS | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 10\nFRAC = 0.95\nSLOW = 60\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        fp, fn = c[-FAST-1:-1].mean(), c[-FAST:].mean()\n        sp, sn = c[-SLOW-1:-1].mean(), c[-SLOW:].mean()\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and fp <= sp and fn > sn:\n            order_target_percent(s, FRAC)\n        elif q > 0 and fp >= sp and fn <= sn:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MA_CROSS\", \"p\": {\"FAST\": 10, \"FRAC\": 0.95, \"SLOW\": 60}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "38fa599735209bc5beb8667c11014cb12bed44ac513c9b25c489a879f59d9e33",
+    "compiled": true,
+    "id": "b71366edda5b47a192e463310af30cb7"
+  },
+  {
+    "name": "G20261222-MA_CROSS-3",
+    "family": "MA_CROSS",
+    "params": {
+      "FAST": 20,
+      "SLOW": 120,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MA_CROSS-3 | family=MA_CROSS | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 20\nFRAC = 0.95\nSLOW = 120\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        fp, fn = c[-FAST-1:-1].mean(), c[-FAST:].mean()\n        sp, sn = c[-SLOW-1:-1].mean(), c[-SLOW:].mean()\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and fp <= sp and fn > sn:\n            order_target_percent(s, FRAC)\n        elif q > 0 and fp >= sp and fn <= sn:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MA_CROSS\", \"p\": {\"FAST\": 20, \"FRAC\": 0.95, \"SLOW\": 120}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "c33b866d3fbd98b813f56ae9cbef950276e3998129b232340063a4dd8172a4ab",
+    "compiled": true,
+    "id": "b5a14ea6e5ae4914b03df91e624c920e"
+  },
+  {
+    "name": "G20261222-EMA_CROSS-1",
+    "family": "EMA_CROSS",
+    "params": {
+      "FAST": 5,
+      "SLOW": 20,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-EMA_CROSS-1 | family=EMA_CROSS | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 5\nFRAC = 0.95\nSLOW = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + 10, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        ef, es = _ema(c, FAST), _ema(c, SLOW)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and ef[-2] <= es[-2] and ef[-1] > es[-1]:\n            order_target_percent(s, FRAC)\n        elif q > 0 and ef[-2] >= es[-2] and ef[-1] <= es[-1]:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"EMA_CROSS\", \"p\": {\"FAST\": 5, \"FRAC\": 0.95, \"SLOW\": 20}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "9919f8c42ac5679f6dc4570c8445c9fe9a343b1853603607f2e5ba56dd0a4a02",
+    "compiled": true,
+    "id": "7987c41919ba4e0480045dfcab5e5ee6"
+  },
+  {
+    "name": "G20261222-EMA_CROSS-2",
+    "family": "EMA_CROSS",
+    "params": {
+      "FAST": 12,
+      "SLOW": 26,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-EMA_CROSS-2 | family=EMA_CROSS | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 12\nFRAC = 0.95\nSLOW = 26\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + 10, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        ef, es = _ema(c, FAST), _ema(c, SLOW)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and ef[-2] <= es[-2] and ef[-1] > es[-1]:\n            order_target_percent(s, FRAC)\n        elif q > 0 and ef[-2] >= es[-2] and ef[-1] <= es[-1]:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"EMA_CROSS\", \"p\": {\"FAST\": 12, \"FRAC\": 0.95, \"SLOW\": 26}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "3fd472c9b5696d5190da21a5b8a9b28283ffc79bbb4d10e081a40402ee21e02b",
+    "compiled": true,
+    "id": "0902533a24734baea4c51f6435425eaf"
+  },
+  {
+    "name": "G20261222-EMA_CROSS-3",
+    "family": "EMA_CROSS",
+    "params": {
+      "FAST": 20,
+      "SLOW": 60,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-EMA_CROSS-3 | family=EMA_CROSS | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 20\nFRAC = 0.95\nSLOW = 60\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + 10, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        ef, es = _ema(c, FAST), _ema(c, SLOW)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and ef[-2] <= es[-2] and ef[-1] > es[-1]:\n            order_target_percent(s, FRAC)\n        elif q > 0 and ef[-2] >= es[-2] and ef[-1] <= es[-1]:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"EMA_CROSS\", \"p\": {\"FAST\": 20, \"FRAC\": 0.95, \"SLOW\": 60}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "f44468139f57f19c6fb3efa29c0ab0312195cd40a5c6802baf644b56dd39a738",
+    "compiled": true,
+    "id": "25661cdebf5b41239c5465c28807e5b1"
+  },
+  {
+    "name": "G20261222-MOM_ROT-1",
+    "family": "MOM_ROT",
+    "params": {
+      "LOOK": 10,
+      "TOPK": 2
+    },
+    "universe": [
+      "510300.XSHG",
+      "510500.XSHG",
+      "159915.XSHE",
+      "588000.XSHG"
+    ],
+    "code": "# 20261222-MOM_ROT-1 | family=MOM_ROT | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '510500.XSHG', '159915.XSHE', '588000.XSHG']\nLOOK = 10\nTOPK = 2\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    scores = {}\n    for s in UNIVERSE:\n        a = _h(s, LOOK + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        scores[s] = c[-1] / c[-LOOK-1] - 1.0\n    ranked = sorted(scores.items(), key=lambda kv: -kv[1])\n    targets = [s for s, _ in ranked[:TOPK]]\n    for s in list(context.portfolio.positions.keys()):\n        if s not in targets and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    if targets:\n        w = 1.0 / len(targets)\n        for s in targets:\n            order_target_percent(s, w)\n",
+    "sig": "{\"f\": \"MOM_ROT\", \"p\": {\"LOOK\": 10, \"TOPK\": 2}, \"u\": [\"510300.XSHG\", \"510500.XSHG\", \"159915.XSHE\", \"588000.XSHG\"]}",
+    "hash": "28bff8b7547010773d5765b6e229ffca7c453322f262655299e50e16b508d9c5",
+    "compiled": true,
+    "id": "a2e78a0b94874f7089f90fccd1127553"
+  },
+  {
+    "name": "G20261222-MOM_ROT-2",
+    "family": "MOM_ROT",
+    "params": {
+      "LOOK": 20,
+      "TOPK": 2
+    },
+    "universe": [
+      "510300.XSHG",
+      "510500.XSHG",
+      "159915.XSHE",
+      "588000.XSHG"
+    ],
+    "code": "# 20261222-MOM_ROT-2 | family=MOM_ROT | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '510500.XSHG', '159915.XSHE', '588000.XSHG']\nLOOK = 20\nTOPK = 2\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    scores = {}\n    for s in UNIVERSE:\n        a = _h(s, LOOK + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        scores[s] = c[-1] / c[-LOOK-1] - 1.0\n    ranked = sorted(scores.items(), key=lambda kv: -kv[1])\n    targets = [s for s, _ in ranked[:TOPK]]\n    for s in list(context.portfolio.positions.keys()):\n        if s not in targets and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    if targets:\n        w = 1.0 / len(targets)\n        for s in targets:\n            order_target_percent(s, w)\n",
+    "sig": "{\"f\": \"MOM_ROT\", \"p\": {\"LOOK\": 20, \"TOPK\": 2}, \"u\": [\"510300.XSHG\", \"510500.XSHG\", \"159915.XSHE\", \"588000.XSHG\"]}",
+    "hash": "e7c115466ef16dad26ce60f918753dce3e77560b4d3b16f6ab799fc30b456adc",
+    "compiled": true,
+    "id": "856fae0572594fb3bed4e96f83ab563d"
+  },
+  {
+    "name": "G20261222-MOM_ROT-3",
+    "family": "MOM_ROT",
+    "params": {
+      "LOOK": 60,
+      "TOPK": 2
+    },
+    "universe": [
+      "510300.XSHG",
+      "510500.XSHG",
+      "159915.XSHE",
+      "588000.XSHG"
+    ],
+    "code": "# 20261222-MOM_ROT-3 | family=MOM_ROT | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '510500.XSHG', '159915.XSHE', '588000.XSHG']\nLOOK = 60\nTOPK = 2\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    scores = {}\n    for s in UNIVERSE:\n        a = _h(s, LOOK + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        scores[s] = c[-1] / c[-LOOK-1] - 1.0\n    ranked = sorted(scores.items(), key=lambda kv: -kv[1])\n    targets = [s for s, _ in ranked[:TOPK]]\n    for s in list(context.portfolio.positions.keys()):\n        if s not in targets and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    if targets:\n        w = 1.0 / len(targets)\n        for s in targets:\n            order_target_percent(s, w)\n",
+    "sig": "{\"f\": \"MOM_ROT\", \"p\": {\"LOOK\": 60, \"TOPK\": 2}, \"u\": [\"510300.XSHG\", \"510500.XSHG\", \"159915.XSHE\", \"588000.XSHG\"]}",
+    "hash": "f4952abed9d931218b5fdb2ed34449539755833287e77415fe7537009a4f5834",
+    "compiled": true,
+    "id": "377b6dd09ebd4a0b817f3d38e1473aba"
+  },
+  {
+    "name": "G20261222-MACD-1",
+    "family": "MACD",
+    "params": {
+      "FAST": 12,
+      "SLOW": 26,
+      "SIG": 9,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MACD-1 | family=MACD | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 12\nFRAC = 0.95\nSIG = 9\nSLOW = 26\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + SIG + 20, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        dif = _ema(c, FAST) - _ema(c, SLOW)\n        dea = _ema(dif, SIG)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and dif[-2] <= dea[-2] and dif[-1] > dea[-1]:\n            order_target_percent(s, FRAC)\n        elif q > 0 and dif[-2] >= dea[-2] and dif[-1] <= dea[-1]:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MACD\", \"p\": {\"FAST\": 12, \"FRAC\": 0.95, \"SIG\": 9, \"SLOW\": 26}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "684b1ba89d0cdcbe396ba730021a59b69fd8693fcee94a0e9117f5b1405efb0b",
+    "compiled": true,
+    "id": "4b4f3eb4247f4df292fe6853c21cf6b9"
+  },
+  {
+    "name": "G20261222-MACD-2",
+    "family": "MACD",
+    "params": {
+      "FAST": 5,
+      "SLOW": 35,
+      "SIG": 5,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MACD-2 | family=MACD | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 5\nFRAC = 0.95\nSIG = 5\nSLOW = 35\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + SIG + 20, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        dif = _ema(c, FAST) - _ema(c, SLOW)\n        dea = _ema(dif, SIG)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and dif[-2] <= dea[-2] and dif[-1] > dea[-1]:\n            order_target_percent(s, FRAC)\n        elif q > 0 and dif[-2] >= dea[-2] and dif[-1] <= dea[-1]:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MACD\", \"p\": {\"FAST\": 5, \"FRAC\": 0.95, \"SIG\": 5, \"SLOW\": 35}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "11a30c5046fc34db7bee56e4b3570452686614d49c1f63c87be49ba4f602a9aa",
+    "compiled": true,
+    "id": "5bcac662b37342ec8d9fbc17d5a869d2"
+  },
+  {
+    "name": "G20261222-MACD-3",
+    "family": "MACD",
+    "params": {
+      "FAST": 8,
+      "SLOW": 21,
+      "SIG": 5,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MACD-3 | family=MACD | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFAST = 8\nFRAC = 0.95\nSIG = 5\nSLOW = 21\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, SLOW + SIG + 20, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        dif = _ema(c, FAST) - _ema(c, SLOW)\n        dea = _ema(dif, SIG)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and dif[-2] <= dea[-2] and dif[-1] > dea[-1]:\n            order_target_percent(s, FRAC)\n        elif q > 0 and dif[-2] >= dea[-2] and dif[-1] <= dea[-1]:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MACD\", \"p\": {\"FAST\": 8, \"FRAC\": 0.95, \"SIG\": 5, \"SLOW\": 21}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "49155453cd2120d0e39c9314fb43c4560275273e2348888dd39c822736f55e32",
+    "compiled": true,
+    "id": "e53eed27f60e40599d47efe156189182"
+  },
+  {
+    "name": "G20261222-RSI-1",
+    "family": "RSI",
+    "params": {
+      "N": 3,
+      "LOW": 30,
+      "HIGH": 70,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-RSI-1 | family=RSI | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nHIGH = 70\nLOW = 30\nN = 3\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\"])\n        if a is None: continue\n        r = _rsi(a[:, 0], N)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and r < LOW:\n            order_target_percent(s, FRAC)\n        elif q > 0 and r > HIGH:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"RSI\", \"p\": {\"FRAC\": 0.095, \"HIGH\": 70, \"LOW\": 30, \"N\": 3}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "6961eaa27ccff7ac3e8cb22304deab5e9fd934197568a93d384b672a03d6490d",
+    "compiled": true,
+    "id": "e8be9ed85c79406bacded327cf8d126e"
+  },
+  {
+    "name": "G20261222-RSI-2",
+    "family": "RSI",
+    "params": {
+      "N": 6,
+      "LOW": 25,
+      "HIGH": 75,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-RSI-2 | family=RSI | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nHIGH = 75\nLOW = 25\nN = 6\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\"])\n        if a is None: continue\n        r = _rsi(a[:, 0], N)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and r < LOW:\n            order_target_percent(s, FRAC)\n        elif q > 0 and r > HIGH:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"RSI\", \"p\": {\"FRAC\": 0.095, \"HIGH\": 75, \"LOW\": 25, \"N\": 6}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "aa1d1dc8e21d021c17d4b1ac593b0980958f70274d3ed5381b8e892e8b8c40e0",
+    "compiled": true,
+    "id": "5d00d1f0589d456390175d3143570dd8"
+  },
+  {
+    "name": "G20261222-RSI-3",
+    "family": "RSI",
+    "params": {
+      "N": 14,
+      "LOW": 30,
+      "HIGH": 70,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-RSI-3 | family=RSI | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nHIGH = 70\nLOW = 30\nN = 14\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\"])\n        if a is None: continue\n        r = _rsi(a[:, 0], N)\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and r < LOW:\n            order_target_percent(s, FRAC)\n        elif q > 0 and r > HIGH:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"RSI\", \"p\": {\"FRAC\": 0.095, \"HIGH\": 70, \"LOW\": 30, \"N\": 14}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "9c8a05bc7af40de602d225d907ecbb7697c8075e39e5e6841a93f23d9d331cf1",
+    "compiled": true,
+    "id": "e268cc42c6734ffb8808cec28d01616f"
+  },
+  {
+    "name": "G20261222-BOLL-1",
+    "family": "BOLL",
+    "params": {
+      "N": 20,
+      "K": 2.0,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-BOLL-1 | family=BOLL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFRAC = 0.95\nK = 2.0\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        mid = c[-N:].mean(); sd = c[-N:].std()\n        dn = mid - K * sd\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] < dn:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] > mid:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"BOLL\", \"p\": {\"FRAC\": 0.95, \"K\": 2.0, \"N\": 20}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "eceb050860c30154a5bea8fda13381d8a38555d1cbdb5295b1a9013ad19310f8",
+    "compiled": true,
+    "id": "361aa512b6e54f5a8c9c8014c7858a3d"
+  },
+  {
+    "name": "G20261222-BOLL-2",
+    "family": "BOLL",
+    "params": {
+      "N": 60,
+      "K": 2.5,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-BOLL-2 | family=BOLL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFRAC = 0.95\nK = 2.5\nN = 60\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        mid = c[-N:].mean(); sd = c[-N:].std()\n        dn = mid - K * sd\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] < dn:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] > mid:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"BOLL\", \"p\": {\"FRAC\": 0.95, \"K\": 2.5, \"N\": 60}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "51c8c344cb2078fd90578945a1896ad7da23db367e2fb04d645ad96191372f79",
+    "compiled": true,
+    "id": "f8e8c14a1f39444785edd81ddce321d0"
+  },
+  {
+    "name": "G20261222-BOLL-3",
+    "family": "BOLL",
+    "params": {
+      "N": 20,
+      "K": 2.5,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-BOLL-3 | family=BOLL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFRAC = 0.95\nK = 2.5\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        mid = c[-N:].mean(); sd = c[-N:].std()\n        dn = mid - K * sd\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] < dn:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] > mid:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"BOLL\", \"p\": {\"FRAC\": 0.95, \"K\": 2.5, \"N\": 20}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "59cb87bd2bd5081b06fda127e68e4984548d8a308a8342641844b0e8aed1340e",
+    "compiled": true,
+    "id": "f40b431f6f854edd94ff0e1ec26ddb2a"
+  },
+  {
+    "name": "G20261222-DONCH-1",
+    "family": "DONCH",
+    "params": {
+      "ENTRY": 20,
+      "EXIT": 10,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-DONCH-1 | family=DONCH | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nENTRY = 20\nEXIT = 10\nFRAC = 0.095\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, ENTRY, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] >= c[-ENTRY:-1].max():\n            order_target_percent(s, FRAC)\n        elif q > 0:\n            b = _h(s, EXIT, [\"close\"])\n            if b is not None and b[:, 0][-1] <= b[:, 0][-EXIT:-1].min():\n                order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"DONCH\", \"p\": {\"ENTRY\": 20, \"EXIT\": 10, \"FRAC\": 0.095}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "f7e4a4fefe9616f91cf9aaa0a1d15cbfdf3d439aa2c30ae941f2f778236bb8b5",
+    "compiled": true,
+    "id": "97bbdd185a304d6cbb4cbc6b6af3f38e"
+  },
+  {
+    "name": "G20261222-DONCH-2",
+    "family": "DONCH",
+    "params": {
+      "ENTRY": 55,
+      "EXIT": 20,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-DONCH-2 | family=DONCH | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nENTRY = 55\nEXIT = 20\nFRAC = 0.095\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, ENTRY, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] >= c[-ENTRY:-1].max():\n            order_target_percent(s, FRAC)\n        elif q > 0:\n            b = _h(s, EXIT, [\"close\"])\n            if b is not None and b[:, 0][-1] <= b[:, 0][-EXIT:-1].min():\n                order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"DONCH\", \"p\": {\"ENTRY\": 55, \"EXIT\": 20, \"FRAC\": 0.095}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "a98a52f77109895d53e3abeec6d36221a32b06c2df5a76aa99b7656851e30819",
+    "compiled": true,
+    "id": "cd6b6e013dde4f1b84b808b35441d675"
+  },
+  {
+    "name": "G20261222-DONCH-3",
+    "family": "DONCH",
+    "params": {
+      "ENTRY": 10,
+      "EXIT": 5,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-DONCH-3 | family=DONCH | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nENTRY = 10\nEXIT = 5\nFRAC = 0.095\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, ENTRY, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] >= c[-ENTRY:-1].max():\n            order_target_percent(s, FRAC)\n        elif q > 0:\n            b = _h(s, EXIT, [\"close\"])\n            if b is not None and b[:, 0][-1] <= b[:, 0][-EXIT:-1].min():\n                order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"DONCH\", \"p\": {\"ENTRY\": 10, \"EXIT\": 5, \"FRAC\": 0.095}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "e0edef39b883fc4935c70460c13018578a3f9cac8fb9b7a031d0349c80b21b1e",
+    "compiled": true,
+    "id": "5b3a4432767d49ea8939affa079c9cd0"
+  },
+  {
+    "name": "G20261222-ATR_CH-1",
+    "family": "ATR_CH",
+    "params": {
+      "N": 20,
+      "K": 2.0,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-ATR_CH-1 | family=ATR_CH | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nK = 2.0\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        tr = np.maximum(hi - lo, np.maximum(np.abs(hi - c), np.abs(lo - c)))\n        atr = tr[-N:].mean(); mid = c[-N:].mean()\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] > mid + K * atr:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] < mid - K * atr:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"ATR_CH\", \"p\": {\"FRAC\": 0.095, \"K\": 2.0, \"N\": 20}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "7f01f115b115bb6a6290939185fd0257018f8a218076b6720eed1829419cf256",
+    "compiled": true,
+    "id": "91e6894f884d4bceb6ae65aa9bac90ef"
+  },
+  {
+    "name": "G20261222-ATR_CH-2",
+    "family": "ATR_CH",
+    "params": {
+      "N": 60,
+      "K": 3.0,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-ATR_CH-2 | family=ATR_CH | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nK = 3.0\nN = 60\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        tr = np.maximum(hi - lo, np.maximum(np.abs(hi - c), np.abs(lo - c)))\n        atr = tr[-N:].mean(); mid = c[-N:].mean()\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] > mid + K * atr:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] < mid - K * atr:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"ATR_CH\", \"p\": {\"FRAC\": 0.095, \"K\": 3.0, \"N\": 60}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "6350b721a46a697a42028622d57e2159d29fa243c40f9a2124e9a10a9b971915",
+    "compiled": true,
+    "id": "fcee68b1a55245b4bb2f8e93f1716e15"
+  },
+  {
+    "name": "G20261222-ATR_CH-3",
+    "family": "ATR_CH",
+    "params": {
+      "N": 20,
+      "K": 3.0,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-ATR_CH-3 | family=ATR_CH | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nK = 3.0\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        tr = np.maximum(hi - lo, np.maximum(np.abs(hi - c), np.abs(lo - c)))\n        atr = tr[-N:].mean(); mid = c[-N:].mean()\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] > mid + K * atr:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] < mid - K * atr:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"ATR_CH\", \"p\": {\"FRAC\": 0.095, \"K\": 3.0, \"N\": 20}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "3a6f314b6ba1d77d0a6f204f0ceba6bad7383a8d4a13cf92a56f0cadbbafedb3",
+    "compiled": true,
+    "id": "1e0d2f8b481c49608406771dd1a2fd29"
+  },
+  {
+    "name": "G20261222-MEAN_REV-1",
+    "family": "MEAN_REV",
+    "params": {
+      "N": 5,
+      "K": 1.5,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-MEAN_REV-1 | family=MEAN_REV | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nK = 1.5\nN = 5\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        mid = c[-N:].mean(); sd = c[-N:].std()\n        z = (c[-1] - mid) / sd if sd > 0 else 0.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and z < -K:\n            order_target_percent(s, FRAC)\n        elif q > 0 and z > 0:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MEAN_REV\", \"p\": {\"FRAC\": 0.095, \"K\": 1.5, \"N\": 5}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "e33900aa5836c73e4fa76a94b8bb8cb6e3289ca39380c6c54cb827401d0413ee",
+    "compiled": true,
+    "id": "8c667debd22c4b3da8eb28da507c4ea6"
+  },
+  {
+    "name": "G20261222-MEAN_REV-2",
+    "family": "MEAN_REV",
+    "params": {
+      "N": 20,
+      "K": 2.0,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-MEAN_REV-2 | family=MEAN_REV | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nK = 2.0\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        mid = c[-N:].mean(); sd = c[-N:].std()\n        z = (c[-1] - mid) / sd if sd > 0 else 0.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and z < -K:\n            order_target_percent(s, FRAC)\n        elif q > 0 and z > 0:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MEAN_REV\", \"p\": {\"FRAC\": 0.095, \"K\": 2.0, \"N\": 20}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "624d79ffe0f4378ff18223d0d00741353ad0329108cb7e5b74ed3629e6303ea8",
+    "compiled": true,
+    "id": "43540ff9c8eb48178301896f9afb41d9"
+  },
+  {
+    "name": "G20261222-MEAN_REV-3",
+    "family": "MEAN_REV",
+    "params": {
+      "N": 10,
+      "K": 1.8,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-MEAN_REV-3 | family=MEAN_REV | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nK = 1.8\nN = 10\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        mid = c[-N:].mean(); sd = c[-N:].std()\n        z = (c[-1] - mid) / sd if sd > 0 else 0.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and z < -K:\n            order_target_percent(s, FRAC)\n        elif q > 0 and z > 0:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MEAN_REV\", \"p\": {\"FRAC\": 0.095, \"K\": 1.8, \"N\": 10}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "a75c15eef363cd5edc7015d3c28ac2ccad6351b82cd221da4d74eb3c48996054",
+    "compiled": true,
+    "id": "4051e3d963794b23a2e2f30846ee74ab"
+  },
+  {
+    "name": "G20261222-BREAK_VOL-1",
+    "family": "BREAK_VOL",
+    "params": {
+      "N": 20,
+      "VMUL": 1.5,
+      "EXIT": 10,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG",
+      "000858.XSHE",
+      "601318.XSHG",
+      "600036.XSHG",
+      "600900.XSHG",
+      "601899.XSHG",
+      "002594.XSHE",
+      "600276.XSHG",
+      "601012.XSHG",
+      "300750.XSHE"
+    ],
+    "code": "# 20261222-BREAK_VOL-1 | family=BREAK_VOL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG', '000858.XSHE', '601318.XSHG', '600036.XSHG', '600900.XSHG', '601899.XSHG', '002594.XSHE', '600276.XSHG', '601012.XSHG', '300750.XSHE']\nEXIT = 10\nFRAC = 0.095\nN = 20\nVMUL = 1.5\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\", \"volume\"])\n        if a is None: continue\n        c, v = a[:, 0], a[:, 1]\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] >= c[-N-1:-1].max() and v[-1] > v[-N-1:-1].mean() * VMUL:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] < c[-EXIT:].mean():\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"BREAK_VOL\", \"p\": {\"EXIT\": 10, \"FRAC\": 0.095, \"N\": 20, \"VMUL\": 1.5}, \"u\": [\"600519.XSHG\", \"000858.XSHE\", \"601318.XSHG\", \"600036.XSHG\", \"600900.XSHG\", \"601899.XSHG\", \"002594.XSHE\", \"600276.XSHG\", \"601012.XSHG\", \"300750.XSHE\"]}",
+    "hash": "01df91210ad929da1f4d256ae2a3737ad721d97242d284bb7e059856137a5fcf",
+    "compiled": true,
+    "id": "c44b26712bba4860ad0684301fee53c6"
+  },
+  {
+    "name": "G20261222-BREAK_VOL-2",
+    "family": "BREAK_VOL",
+    "params": {
+      "N": 60,
+      "VMUL": 2.0,
+      "EXIT": 20,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG",
+      "000858.XSHE",
+      "601318.XSHG",
+      "600036.XSHG",
+      "600900.XSHG",
+      "601899.XSHG",
+      "002594.XSHE",
+      "600276.XSHG",
+      "601012.XSHG",
+      "300750.XSHE"
+    ],
+    "code": "# 20261222-BREAK_VOL-2 | family=BREAK_VOL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG', '000858.XSHE', '601318.XSHG', '600036.XSHG', '600900.XSHG', '601899.XSHG', '002594.XSHE', '600276.XSHG', '601012.XSHG', '300750.XSHE']\nEXIT = 20\nFRAC = 0.095\nN = 60\nVMUL = 2.0\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\", \"volume\"])\n        if a is None: continue\n        c, v = a[:, 0], a[:, 1]\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] >= c[-N-1:-1].max() and v[-1] > v[-N-1:-1].mean() * VMUL:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] < c[-EXIT:].mean():\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"BREAK_VOL\", \"p\": {\"EXIT\": 20, \"FRAC\": 0.095, \"N\": 60, \"VMUL\": 2.0}, \"u\": [\"600519.XSHG\", \"000858.XSHE\", \"601318.XSHG\", \"600036.XSHG\", \"600900.XSHG\", \"601899.XSHG\", \"002594.XSHE\", \"600276.XSHG\", \"601012.XSHG\", \"300750.XSHE\"]}",
+    "hash": "c43cf970ba48c9d723b53807c27c19b01816c11b5e664a3adcf043a9fd3653f3",
+    "compiled": true,
+    "id": "a38b24822f944fb289e21263b3b16d5d"
+  },
+  {
+    "name": "G20261222-BREAK_VOL-3",
+    "family": "BREAK_VOL",
+    "params": {
+      "N": 20,
+      "VMUL": 2.0,
+      "EXIT": 5,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG",
+      "000858.XSHE",
+      "601318.XSHG",
+      "600036.XSHG",
+      "600900.XSHG",
+      "601899.XSHG",
+      "002594.XSHE",
+      "600276.XSHG",
+      "601012.XSHG",
+      "300750.XSHE"
+    ],
+    "code": "# 20261222-BREAK_VOL-3 | family=BREAK_VOL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG', '000858.XSHE', '601318.XSHG', '600036.XSHG', '600900.XSHG', '601899.XSHG', '002594.XSHE', '600276.XSHG', '601012.XSHG', '300750.XSHE']\nEXIT = 5\nFRAC = 0.095\nN = 20\nVMUL = 2.0\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\", \"volume\"])\n        if a is None: continue\n        c, v = a[:, 0], a[:, 1]\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and c[-1] >= c[-N-1:-1].max() and v[-1] > v[-N-1:-1].mean() * VMUL:\n            order_target_percent(s, FRAC)\n        elif q > 0 and c[-1] < c[-EXIT:].mean():\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"BREAK_VOL\", \"p\": {\"EXIT\": 5, \"FRAC\": 0.095, \"N\": 20, \"VMUL\": 2.0}, \"u\": [\"600519.XSHG\", \"000858.XSHE\", \"601318.XSHG\", \"600036.XSHG\", \"600900.XSHG\", \"601899.XSHG\", \"002594.XSHE\", \"600276.XSHG\", \"601012.XSHG\", \"300750.XSHE\"]}",
+    "hash": "e95b70becbfce67a0ec30c13d8a83d23c1182e905ac8cb8dd808eb975816b079",
+    "compiled": true,
+    "id": "cc829401c3cf4511a9cf0114c06f79a6"
+  },
+  {
+    "name": "G20261222-TRAIL_STOP-1",
+    "family": "TRAIL_STOP",
+    "params": {
+      "LOOK": 20,
+      "TRIG": 0.02,
+      "STOP": 0.08,
+      "EXIT": 10,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-TRAIL_STOP-1 | family=TRAIL_STOP | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nEXIT = 10\nFRAC = 0.095\nLOOK = 20\nSTOP = 0.08\nTRIG = 0.02\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, LOOK + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        q = context.portfolio.positions[s].quantity\n        if q == 0:\n            if c[-1] > c[-LOOK-1:-1].mean() * (1 + TRIG):\n                order_target_percent(s, FRAC)\n        else:\n            cost = context.portfolio.positions[s].avg_price\n            if c[-1] < cost * (1 - STOP) or c[-1] < c[-EXIT:].mean():\n                order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"TRAIL_STOP\", \"p\": {\"EXIT\": 10, \"FRAC\": 0.095, \"LOOK\": 20, \"STOP\": 0.08, \"TRIG\": 0.02}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "19f2549eddbf0e61a19b8d7ef9b79835f6d3d9a683cbe456e743ce1590e66f25",
+    "compiled": true,
+    "id": "c3694f310cab403bb78b156a22d7c8e1"
+  },
+  {
+    "name": "G20261222-TRAIL_STOP-2",
+    "family": "TRAIL_STOP",
+    "params": {
+      "LOOK": 60,
+      "TRIG": 0.03,
+      "STOP": 0.15,
+      "EXIT": 20,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-TRAIL_STOP-2 | family=TRAIL_STOP | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nEXIT = 20\nFRAC = 0.095\nLOOK = 60\nSTOP = 0.15\nTRIG = 0.03\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, LOOK + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        q = context.portfolio.positions[s].quantity\n        if q == 0:\n            if c[-1] > c[-LOOK-1:-1].mean() * (1 + TRIG):\n                order_target_percent(s, FRAC)\n        else:\n            cost = context.portfolio.positions[s].avg_price\n            if c[-1] < cost * (1 - STOP) or c[-1] < c[-EXIT:].mean():\n                order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"TRAIL_STOP\", \"p\": {\"EXIT\": 20, \"FRAC\": 0.095, \"LOOK\": 60, \"STOP\": 0.15, \"TRIG\": 0.03}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "7e64429da1a1d3b98470025c983aab0aa0b7ecf0c27f3beb11f687ee3506dbb8",
+    "compiled": true,
+    "id": "ef4641713cc94634a25746e2b68a3f2e"
+  },
+  {
+    "name": "G20261222-TRAIL_STOP-3",
+    "family": "TRAIL_STOP",
+    "params": {
+      "LOOK": 20,
+      "TRIG": 0.01,
+      "STOP": 0.12,
+      "EXIT": 5,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-TRAIL_STOP-3 | family=TRAIL_STOP | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nEXIT = 5\nFRAC = 0.095\nLOOK = 20\nSTOP = 0.12\nTRIG = 0.01\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, LOOK + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        q = context.portfolio.positions[s].quantity\n        if q == 0:\n            if c[-1] > c[-LOOK-1:-1].mean() * (1 + TRIG):\n                order_target_percent(s, FRAC)\n        else:\n            cost = context.portfolio.positions[s].avg_price\n            if c[-1] < cost * (1 - STOP) or c[-1] < c[-EXIT:].mean():\n                order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"TRAIL_STOP\", \"p\": {\"EXIT\": 5, \"FRAC\": 0.095, \"LOOK\": 20, \"STOP\": 0.12, \"TRIG\": 0.01}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "8ea8a8517952fc6b1bdd1137ba632510937ab784383c78b11c3b1d6d699ed62a",
+    "compiled": true,
+    "id": "967e5c4994a64a05b1b12b56f703aed7"
+  },
+  {
+    "name": "G20261222-LOW_VOL-1",
+    "family": "LOW_VOL",
+    "params": {
+      "N": 20,
+      "TOPK": 2
+    },
+    "universe": [
+      "510300.XSHG",
+      "510500.XSHG",
+      "159915.XSHE",
+      "588000.XSHG"
+    ],
+    "code": "# 20261222-LOW_VOL-1 | family=LOW_VOL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '510500.XSHG', '159915.XSHE', '588000.XSHG']\nN = 20\nTOPK = 2\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    scores = {}\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        ret = c[1:] / c[:-1] - 1.0\n        scores[s] = ret[-N:].std()\n    ranked = sorted(scores.items(), key=lambda kv: kv[1])\n    targets = [s for s, _ in ranked[:TOPK]]\n    for s in list(context.portfolio.positions.keys()):\n        if s not in targets and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    if targets:\n        w = 1.0 / len(targets)\n        for s in targets:\n            order_target_percent(s, w)\n",
+    "sig": "{\"f\": \"LOW_VOL\", \"p\": {\"N\": 20, \"TOPK\": 2}, \"u\": [\"510300.XSHG\", \"510500.XSHG\", \"159915.XSHE\", \"588000.XSHG\"]}",
+    "hash": "9fa400f0bafcdeb1cada05a0765bb7ce01e8f631c433c3f857c2c39679f8c7b9",
+    "compiled": true,
+    "id": "6bfd4766681b488c8cfc307859bf4456"
+  },
+  {
+    "name": "G20261222-LOW_VOL-2",
+    "family": "LOW_VOL",
+    "params": {
+      "N": 60,
+      "TOPK": 2
+    },
+    "universe": [
+      "510300.XSHG",
+      "510500.XSHG",
+      "159915.XSHE",
+      "588000.XSHG"
+    ],
+    "code": "# 20261222-LOW_VOL-2 | family=LOW_VOL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '510500.XSHG', '159915.XSHE', '588000.XSHG']\nN = 60\nTOPK = 2\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    scores = {}\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        ret = c[1:] / c[:-1] - 1.0\n        scores[s] = ret[-N:].std()\n    ranked = sorted(scores.items(), key=lambda kv: kv[1])\n    targets = [s for s, _ in ranked[:TOPK]]\n    for s in list(context.portfolio.positions.keys()):\n        if s not in targets and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    if targets:\n        w = 1.0 / len(targets)\n        for s in targets:\n            order_target_percent(s, w)\n",
+    "sig": "{\"f\": \"LOW_VOL\", \"p\": {\"N\": 60, \"TOPK\": 2}, \"u\": [\"510300.XSHG\", \"510500.XSHG\", \"159915.XSHE\", \"588000.XSHG\"]}",
+    "hash": "348b78a9d5c8890bfd6e2c76bceb35b557670a8e5c0f39141c5c33e00f01255d",
+    "compiled": true,
+    "id": "8daefe824b144d108df58ff988b81bae"
+  },
+  {
+    "name": "G20261222-LOW_VOL-3",
+    "family": "LOW_VOL",
+    "params": {
+      "N": 20,
+      "TOPK": 3
+    },
+    "universe": [
+      "510300.XSHG",
+      "510500.XSHG",
+      "159915.XSHE",
+      "588000.XSHG"
+    ],
+    "code": "# 20261222-LOW_VOL-3 | family=LOW_VOL | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '510500.XSHG', '159915.XSHE', '588000.XSHG']\nN = 20\nTOPK = 3\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    scores = {}\n    for s in UNIVERSE:\n        a = _h(s, N + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        ret = c[1:] / c[:-1] - 1.0\n        scores[s] = ret[-N:].std()\n    ranked = sorted(scores.items(), key=lambda kv: kv[1])\n    targets = [s for s, _ in ranked[:TOPK]]\n    for s in list(context.portfolio.positions.keys()):\n        if s not in targets and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    if targets:\n        w = 1.0 / len(targets)\n        for s in targets:\n            order_target_percent(s, w)\n",
+    "sig": "{\"f\": \"LOW_VOL\", \"p\": {\"N\": 20, \"TOPK\": 3}, \"u\": [\"510300.XSHG\", \"510500.XSHG\", \"159915.XSHE\", \"588000.XSHG\"]}",
+    "hash": "28933357834ee83275a9ef04f87a8a6dbc881855f4453dcab6e2a47e1e75f1df",
+    "compiled": true,
+    "id": "04d7913ea2334cd89e356ffb76828916"
+  },
+  {
+    "name": "G20261222-GOLD_DEF-1",
+    "family": "GOLD_DEF",
+    "params": {
+      "N": 20,
+      "GOLD": "518880.XSHG",
+      "EQUITY": "510300.XSHG"
+    },
+    "universe": [
+      "510300.XSHG",
+      "518880.XSHG"
+    ],
+    "code": "# 20261222-GOLD_DEF-1 | family=GOLD_DEF | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '518880.XSHG']\nEQUITY = '510300.XSHG'\nGOLD = '518880.XSHG'\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    risk = False\n    a = _h(UNIVERSE[0], N + 1, [\"close\"])\n    if a is not None:\n        c = a[:, 0]\n        risk = c[-1] < c[-N:].mean()\n    target = GOLD if risk else EQUITY\n    for s in list(context.portfolio.positions.keys()):\n        if s != target and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    order_target_percent(target, 1.0)\n",
+    "sig": "{\"f\": \"GOLD_DEF\", \"p\": {\"EQUITY\": \"510300.XSHG\", \"GOLD\": \"518880.XSHG\", \"N\": 20}, \"u\": [\"510300.XSHG\", \"518880.XSHG\"]}",
+    "hash": "e393031ff66f9bae83e86d5aa7637d5e14547a9b4d39f5493ec19b7e12d2c3f1",
+    "compiled": true,
+    "id": "b6079b1a950a4825b1d5e46e8e8fdf96"
+  },
+  {
+    "name": "G20261222-GOLD_DEF-2",
+    "family": "GOLD_DEF",
+    "params": {
+      "N": 40,
+      "GOLD": "518880.XSHG",
+      "EQUITY": "510300.XSHG"
+    },
+    "universe": [
+      "510300.XSHG",
+      "518880.XSHG"
+    ],
+    "code": "# 20261222-GOLD_DEF-2 | family=GOLD_DEF | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '518880.XSHG']\nEQUITY = '510300.XSHG'\nGOLD = '518880.XSHG'\nN = 40\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    risk = False\n    a = _h(UNIVERSE[0], N + 1, [\"close\"])\n    if a is not None:\n        c = a[:, 0]\n        risk = c[-1] < c[-N:].mean()\n    target = GOLD if risk else EQUITY\n    for s in list(context.portfolio.positions.keys()):\n        if s != target and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    order_target_percent(target, 1.0)\n",
+    "sig": "{\"f\": \"GOLD_DEF\", \"p\": {\"EQUITY\": \"510300.XSHG\", \"GOLD\": \"518880.XSHG\", \"N\": 40}, \"u\": [\"510300.XSHG\", \"518880.XSHG\"]}",
+    "hash": "f61b4b1228aa6aecf72a351a2be8273dc79f483ea4b30c4f219dbc467d891f88",
+    "compiled": true,
+    "id": "5eb1fccf521e4d0dbcd65be375a51d96"
+  },
+  {
+    "name": "G20261222-GOLD_DEF-3",
+    "family": "GOLD_DEF",
+    "params": {
+      "N": 60,
+      "GOLD": "518880.XSHG",
+      "EQUITY": "510300.XSHG"
+    },
+    "universe": [
+      "510300.XSHG",
+      "518880.XSHG"
+    ],
+    "code": "# 20261222-GOLD_DEF-3 | family=GOLD_DEF | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG', '518880.XSHG']\nEQUITY = '510300.XSHG'\nGOLD = '518880.XSHG'\nN = 60\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    risk = False\n    a = _h(UNIVERSE[0], N + 1, [\"close\"])\n    if a is not None:\n        c = a[:, 0]\n        risk = c[-1] < c[-N:].mean()\n    target = GOLD if risk else EQUITY\n    for s in list(context.portfolio.positions.keys()):\n        if s != target and context.portfolio.positions[s].quantity > 0:\n            order_target_percent(s, 0.0)\n    order_target_percent(target, 1.0)\n",
+    "sig": "{\"f\": \"GOLD_DEF\", \"p\": {\"EQUITY\": \"510300.XSHG\", \"GOLD\": \"518880.XSHG\", \"N\": 60}, \"u\": [\"510300.XSHG\", \"518880.XSHG\"]}",
+    "hash": "5f7af60c0d0e60c32ca5fe14b0581b02d9f1710fa8eed261fe56536bfae3b571",
+    "compiled": true,
+    "id": "a8c731bcfbe046f7bb0646c97c4836bd"
+  },
+  {
+    "name": "G20261222-DUAL_MOM-1",
+    "family": "DUAL_MOM",
+    "params": {
+      "LONG": 60,
+      "SHORT": 20,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG",
+      "000858.XSHE",
+      "601318.XSHG",
+      "600036.XSHG",
+      "600900.XSHG",
+      "601899.XSHG",
+      "002594.XSHE",
+      "600276.XSHG",
+      "601012.XSHG",
+      "300750.XSHE"
+    ],
+    "code": "# 20261222-DUAL_MOM-1 | family=DUAL_MOM | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG', '000858.XSHE', '601318.XSHG', '600036.XSHG', '600900.XSHG', '601899.XSHG', '002594.XSHE', '600276.XSHG', '601012.XSHG', '300750.XSHE']\nFRAC = 0.095\nLONG = 60\nSHORT = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, LONG + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        rl = c[-1] / c[-LONG-1] - 1.0\n        rs = c[-1] / c[-SHORT-1] - 1.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and rl > 0 and rs > 0:\n            order_target_percent(s, FRAC)\n        elif q > 0 and (rl < 0 or rs < 0):\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"DUAL_MOM\", \"p\": {\"FRAC\": 0.095, \"LONG\": 60, \"SHORT\": 20}, \"u\": [\"600519.XSHG\", \"000858.XSHE\", \"601318.XSHG\", \"600036.XSHG\", \"600900.XSHG\", \"601899.XSHG\", \"002594.XSHE\", \"600276.XSHG\", \"601012.XSHG\", \"300750.XSHE\"]}",
+    "hash": "6dc2ddc8da20883311199ad570028dded29e08230959adf32b956b7ef3c4ced9",
+    "compiled": true,
+    "id": "5b5c1ea47c3d4435980a5e0ff5baf173"
+  },
+  {
+    "name": "G20261222-DUAL_MOM-2",
+    "family": "DUAL_MOM",
+    "params": {
+      "LONG": 120,
+      "SHORT": 40,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG",
+      "000858.XSHE",
+      "601318.XSHG",
+      "600036.XSHG",
+      "600900.XSHG",
+      "601899.XSHG",
+      "002594.XSHE",
+      "600276.XSHG",
+      "601012.XSHG",
+      "300750.XSHE"
+    ],
+    "code": "# 20261222-DUAL_MOM-2 | family=DUAL_MOM | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG', '000858.XSHE', '601318.XSHG', '600036.XSHG', '600900.XSHG', '601899.XSHG', '002594.XSHE', '600276.XSHG', '601012.XSHG', '300750.XSHE']\nFRAC = 0.095\nLONG = 120\nSHORT = 40\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, LONG + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        rl = c[-1] / c[-LONG-1] - 1.0\n        rs = c[-1] / c[-SHORT-1] - 1.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and rl > 0 and rs > 0:\n            order_target_percent(s, FRAC)\n        elif q > 0 and (rl < 0 or rs < 0):\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"DUAL_MOM\", \"p\": {\"FRAC\": 0.095, \"LONG\": 120, \"SHORT\": 40}, \"u\": [\"600519.XSHG\", \"000858.XSHE\", \"601318.XSHG\", \"600036.XSHG\", \"600900.XSHG\", \"601899.XSHG\", \"002594.XSHE\", \"600276.XSHG\", \"601012.XSHG\", \"300750.XSHE\"]}",
+    "hash": "d089bdb05b9156b245e68441a6d6caec85bccd4607b49d82bc0d41c570c420b6",
+    "compiled": true,
+    "id": "8fd9be96ac5041389eca23e28db4c2a0"
+  },
+  {
+    "name": "G20261222-DUAL_MOM-3",
+    "family": "DUAL_MOM",
+    "params": {
+      "LONG": 20,
+      "SHORT": 5,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG",
+      "000858.XSHE",
+      "601318.XSHG",
+      "600036.XSHG",
+      "600900.XSHG",
+      "601899.XSHG",
+      "002594.XSHE",
+      "600276.XSHG",
+      "601012.XSHG",
+      "300750.XSHE"
+    ],
+    "code": "# 20261222-DUAL_MOM-3 | family=DUAL_MOM | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG', '000858.XSHE', '601318.XSHG', '600036.XSHG', '600900.XSHG', '601899.XSHG', '002594.XSHE', '600276.XSHG', '601012.XSHG', '300750.XSHE']\nFRAC = 0.095\nLONG = 20\nSHORT = 5\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, LONG + 1, [\"close\"])\n        if a is None: continue\n        c = a[:, 0]\n        rl = c[-1] / c[-LONG-1] - 1.0\n        rs = c[-1] / c[-SHORT-1] - 1.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and rl > 0 and rs > 0:\n            order_target_percent(s, FRAC)\n        elif q > 0 and (rl < 0 or rs < 0):\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"DUAL_MOM\", \"p\": {\"FRAC\": 0.095, \"LONG\": 20, \"SHORT\": 5}, \"u\": [\"600519.XSHG\", \"000858.XSHE\", \"601318.XSHG\", \"600036.XSHG\", \"600900.XSHG\", \"601899.XSHG\", \"002594.XSHE\", \"600276.XSHG\", \"601012.XSHG\", \"300750.XSHE\"]}",
+    "hash": "9a2a1ec91d91fb7ea7172bbf8db7d938c3a205bf1fd68243946aa9fcc4c0dd90",
+    "compiled": true,
+    "id": "6a927d031007456e8b29e085d8efcf65"
+  },
+  {
+    "name": "G20261222-KDJ-1",
+    "family": "KDJ",
+    "params": {
+      "N": 9,
+      "LOW": 0.2,
+      "HIGH": 0.8,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-KDJ-1 | family=KDJ | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nHIGH = 0.8\nLOW = 0.2\nN = 9\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        ln = lo[-N:].min(); hn = hi[-N:].max()\n        rsv = (c[-1] - ln) / (hn - ln) if hn > ln else 0.5\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and rsv < LOW:\n            order_target_percent(s, FRAC)\n        elif q > 0 and rsv > HIGH:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"KDJ\", \"p\": {\"FRAC\": 0.095, \"HIGH\": 0.8, \"LOW\": 0.2, \"N\": 9}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "2f288068558399042055b8f7849da6e6e488635d3778ba718d0c011f86bebb41",
+    "compiled": true,
+    "id": "c9060a1e9498437fa092688b13c1d532"
+  },
+  {
+    "name": "G20261222-KDJ-2",
+    "family": "KDJ",
+    "params": {
+      "N": 14,
+      "LOW": 0.2,
+      "HIGH": 0.8,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-KDJ-2 | family=KDJ | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nHIGH = 0.8\nLOW = 0.2\nN = 14\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        ln = lo[-N:].min(); hn = hi[-N:].max()\n        rsv = (c[-1] - ln) / (hn - ln) if hn > ln else 0.5\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and rsv < LOW:\n            order_target_percent(s, FRAC)\n        elif q > 0 and rsv > HIGH:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"KDJ\", \"p\": {\"FRAC\": 0.095, \"HIGH\": 0.8, \"LOW\": 0.2, \"N\": 14}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "7e4c9226f8f6889e5b29c12dcd87fd56fc3914d77eff4e4fa4490bee1f9ddbb7",
+    "compiled": true,
+    "id": "e5c4b5c70eef4e2493335d3f00f205ee"
+  },
+  {
+    "name": "G20261222-KDJ-3",
+    "family": "KDJ",
+    "params": {
+      "N": 20,
+      "LOW": 0.15,
+      "HIGH": 0.85,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-KDJ-3 | family=KDJ | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nHIGH = 0.85\nLOW = 0.15\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        ln = lo[-N:].min(); hn = hi[-N:].max()\n        rsv = (c[-1] - ln) / (hn - ln) if hn > ln else 0.5\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and rsv < LOW:\n            order_target_percent(s, FRAC)\n        elif q > 0 and rsv > HIGH:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"KDJ\", \"p\": {\"FRAC\": 0.095, \"HIGH\": 0.85, \"LOW\": 0.15, \"N\": 20}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "7b48533ff06ecf98ab8d6c25ca2f74d04e65ca07fd87618c8f41af33ba4c4a42",
+    "compiled": true,
+    "id": "4a69f5aa6bab4c199f2fb7b0be11f4a1"
+  },
+  {
+    "name": "G20261222-CCI-1",
+    "family": "CCI",
+    "params": {
+      "N": 14,
+      "LEVEL": 100,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-CCI-1 | family=CCI | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nLEVEL = 100\nN = 14\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        tp = (hi + lo + c) / 3.0\n        ma = tp[-N:].mean(); md = np.abs(tp[-N:] - ma).mean()\n        cci = (tp[-1] - ma) / (0.015 * md) if md > 0 else 0.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and cci < -LEVEL:\n            order_target_percent(s, FRAC)\n        elif q > 0 and cci > LEVEL:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"CCI\", \"p\": {\"FRAC\": 0.095, \"LEVEL\": 100, \"N\": 14}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "ec85ed79a7b9899365dc0f4535c9c71c7f8ca03986959bfc4e1d2dbc33abe2d5",
+    "compiled": true,
+    "id": "03559db348dd4a519c1f52cf3c2ce754"
+  },
+  {
+    "name": "G20261222-CCI-2",
+    "family": "CCI",
+    "params": {
+      "N": 20,
+      "LEVEL": 200,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-CCI-2 | family=CCI | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nLEVEL = 200\nN = 20\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        tp = (hi + lo + c) / 3.0\n        ma = tp[-N:].mean(); md = np.abs(tp[-N:] - ma).mean()\n        cci = (tp[-1] - ma) / (0.015 * md) if md > 0 else 0.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and cci < -LEVEL:\n            order_target_percent(s, FRAC)\n        elif q > 0 and cci > LEVEL:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"CCI\", \"p\": {\"FRAC\": 0.095, \"LEVEL\": 200, \"N\": 20}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "f6fd28e2a06b628402e7e4499244319d468cf7a87418e5addfbc94e06cb5b7dd",
+    "compiled": true,
+    "id": "3204ca8ea5b541668ec95dca09a38a48"
+  },
+  {
+    "name": "G20261222-CCI-3",
+    "family": "CCI",
+    "params": {
+      "N": 30,
+      "LEVEL": 100,
+      "FRAC": 0.095
+    },
+    "universe": [
+      "600519.XSHG"
+    ],
+    "code": "# 20261222-CCI-3 | family=CCI | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['600519.XSHG']\nFRAC = 0.095\nLEVEL = 100\nN = 30\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, N, [\"close\", \"high\", \"low\"])\n        if a is None: continue\n        c, hi, lo = a[:, 0], a[:, 1], a[:, 2]\n        tp = (hi + lo + c) / 3.0\n        ma = tp[-N:].mean(); md = np.abs(tp[-N:] - ma).mean()\n        cci = (tp[-1] - ma) / (0.015 * md) if md > 0 else 0.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and cci < -LEVEL:\n            order_target_percent(s, FRAC)\n        elif q > 0 and cci > LEVEL:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"CCI\", \"p\": {\"FRAC\": 0.095, \"LEVEL\": 100, \"N\": 30}, \"u\": [\"600519.XSHG\"]}",
+    "hash": "dcb2e50559d928af8b34efbc2ae100dc1f6a6239adbba5e6b8cdcd37bb80c831",
+    "compiled": true,
+    "id": "937d3c573494415ca93c891128b1817d"
+  },
+  {
+    "name": "G20261222-MA_SLOPE-1",
+    "family": "MA_SLOPE",
+    "params": {
+      "N": 10,
+      "TH": 0.02,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MA_SLOPE-1 | family=MA_SLOPE | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFRAC = 0.95\nN = 10\nTH = 0.02\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, 2 * N + 1, [\"close\", \"volume\"])\n        if a is None: continue\n        c, v = a[:, 0], a[:, 1]\n        slope = c[-N:].mean() / c[-2*N:-N].mean() - 1.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and slope > TH and v[-1] > v[-N:].mean():\n            order_target_percent(s, FRAC)\n        elif q > 0 and slope < 0:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MA_SLOPE\", \"p\": {\"FRAC\": 0.95, \"N\": 10, \"TH\": 0.02}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "0cf673228dd5a721378cf75aa0194d5d5c48c5d79733dc3b2eb5cc20fd0627d8",
+    "compiled": true,
+    "id": "ec2a4c69083a4147b21df6c13a3eeedc"
+  },
+  {
+    "name": "G20261222-MA_SLOPE-2",
+    "family": "MA_SLOPE",
+    "params": {
+      "N": 20,
+      "TH": 0.05,
+      "FRAC": 0.95
+    },
+    "universe": [
+      "510300.XSHG"
+    ],
+    "code": "# 20261222-MA_SLOPE-2 | family=MA_SLOPE | 策略工厂自动生成\nfrom rqalpha.api import *\n\nimport numpy as np\n\ndef _h(s, n, fields):\n    cv = history_bars(s, n, \"1d\", fields)\n    if cv is None or len(cv) < n:\n        return None\n    return np.asarray(cv.tolist(), dtype=float).reshape(len(cv), -1)\n\ndef _ema(x, n):\n    a = 2.0 / (n + 1)\n    out = np.empty_like(x, dtype=float)\n    out[0] = x[0]\n    for i in range(1, len(x)):\n        out[i] = a * x[i] + (1 - a) * out[i - 1]\n    return out\n\ndef _rsi(c, n):\n    d = np.diff(c)\n    up = np.maximum(d, 0.0); dn = np.maximum(-d, 0.0)\n    au = up[-n:].mean(); ad = dn[-n:].mean()\n    if ad == 0:\n        return 100.0\n    return 100.0 - 100.0 / (1.0 + au / ad)\n\nUNIVERSE = ['510300.XSHG']\nFRAC = 0.95\nN = 20\nTH = 0.05\n\ndef init(context):\n    pass\n\ndef handle_bar(context, bar_dict):\n    for s in UNIVERSE:\n        a = _h(s, 2 * N + 1, [\"close\", \"volume\"])\n        if a is None: continue\n        c, v = a[:, 0], a[:, 1]\n        slope = c[-N:].mean() / c[-2*N:-N].mean() - 1.0\n        q = context.portfolio.positions[s].quantity\n        if q == 0 and slope > TH and v[-1] > v[-N:].mean():\n            order_target_percent(s, FRAC)\n        elif q > 0 and slope < 0:\n            order_target_percent(s, 0.0)\n",
+    "sig": "{\"f\": \"MA_SLOPE\", \"p\": {\"FRAC\": 0.95, \"N\": 20, \"TH\": 0.05}, \"u\": [\"510300.XSHG\"]}",
+    "hash": "77dc24e49f5fc5d8726a3ec6af8653261da7fdd126dcbba20f42697f99365518",
+    "compiled": true,
+    "id": "2364daa7607e43eb9bad2d3690058ad8"
+  }
+]

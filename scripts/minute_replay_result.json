@@ -1,0 +1,492 @@
+{
+  "generated_at": "2026-12-22T18:05:59",
+  "universe_size": 43,
+  "calendar": [
+    "2026-11-23",
+    "2026-12-22"
+  ],
+  "trading_days": 22,
+  "note": "14:30买入按5分钟bar的open成交，次日09:30卖出按当日首根bar的open成交；真实分钟价，非日线收盘近似。样本受限于本地分钟库覆盖区间。",
+  "results": [
+    {
+      "name": "MR-K1-R5-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.048685,
+      "max_drawdown": 0.081585,
+      "sharpe": -1.5645,
+      "win_rate": 0.4762,
+      "trade_count": 21,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R10-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.048685,
+      "max_drawdown": 0.081585,
+      "sharpe": -1.5645,
+      "win_rate": 0.4762,
+      "trade_count": 21,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R10-A-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.052819,
+      "max_drawdown": 0.076188,
+      "sharpe": -2.4226,
+      "win_rate": 0.4706,
+      "trade_count": 34,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R10-A-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.054835,
+      "max_drawdown": 0.077266,
+      "sharpe": -2.675,
+      "win_rate": 0.4286,
+      "trade_count": 49,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R20-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.055477,
+      "max_drawdown": 0.093071,
+      "sharpe": -1.7762,
+      "win_rate": 0.4444,
+      "trade_count": 18,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R30-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.03,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.055477,
+      "max_drawdown": 0.093071,
+      "sharpe": -1.7762,
+      "win_rate": 0.4444,
+      "trade_count": 18,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R10-S-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.057259,
+      "max_drawdown": 0.081017,
+      "sharpe": -2.596,
+      "win_rate": 0.4571,
+      "trade_count": 35,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R30-A-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.03,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.057728,
+      "max_drawdown": 0.082424,
+      "sharpe": -2.611,
+      "win_rate": 0.4828,
+      "trade_count": 29,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R20-A-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.060918,
+      "max_drawdown": 0.085549,
+      "sharpe": -2.7447,
+      "win_rate": 0.4828,
+      "trade_count": 29,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R5-S-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.06118,
+      "max_drawdown": 0.06893,
+      "sharpe": -2.7633,
+      "win_rate": 0.4286,
+      "trade_count": 21,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R10-S-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.06118,
+      "max_drawdown": 0.06893,
+      "sharpe": -2.7633,
+      "win_rate": 0.4286,
+      "trade_count": 21,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R10-S-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.062145,
+      "max_drawdown": 0.086426,
+      "sharpe": -3.478,
+      "win_rate": 0.4118,
+      "trade_count": 51,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R20-S-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.065283,
+      "max_drawdown": 0.090373,
+      "sharpe": -2.911,
+      "win_rate": 0.4667,
+      "trade_count": 30,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R30-S-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.03,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.066532,
+      "max_drawdown": 0.085611,
+      "sharpe": -3.5939,
+      "win_rate": 0.35,
+      "trade_count": 40,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R30-A-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.03,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.06737,
+      "max_drawdown": 0.084584,
+      "sharpe": -3.2236,
+      "win_rate": 0.3846,
+      "trade_count": 39,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R20-A-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.067499,
+      "max_drawdown": 0.087505,
+      "sharpe": -3.2595,
+      "win_rate": 0.4186,
+      "trade_count": 43,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R5-A-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.067764,
+      "max_drawdown": 0.081197,
+      "sharpe": -3.1528,
+      "win_rate": 0.4571,
+      "trade_count": 35,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R30-S-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.03,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.068105,
+      "max_drawdown": 0.093137,
+      "sharpe": -3.2482,
+      "win_rate": 0.4483,
+      "trade_count": 29,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R20-S-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.069165,
+      "max_drawdown": 0.077632,
+      "sharpe": -3.0959,
+      "win_rate": 0.3889,
+      "trade_count": 18,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R30-S-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.03,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.069165,
+      "max_drawdown": 0.077632,
+      "sharpe": -3.0959,
+      "win_rate": 0.3889,
+      "trade_count": 18,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R5-A-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.071416,
+      "max_drawdown": 0.084731,
+      "sharpe": -3.5505,
+      "win_rate": 0.4118,
+      "trade_count": 51,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R20-S-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.074298,
+      "max_drawdown": 0.094017,
+      "sharpe": -4.1346,
+      "win_rate": 0.4,
+      "trade_count": 45,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R5-S-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.077076,
+      "max_drawdown": 0.090897,
+      "sharpe": -3.7239,
+      "win_rate": 0.4444,
+      "trade_count": 36,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R5-S-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": true,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.080116,
+      "max_drawdown": 0.093402,
+      "sharpe": -4.7145,
+      "win_rate": 0.3962,
+      "trade_count": 53,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "date": "20261222",
+  "generated_at": "2026-12-22T18:05:59",
+  "stages": [
+    {
+      "stage": "sync",
+      "ok": true,
+      "mode": "incremental",
+      "tail": "3 新增 0 范围 2026-11-23~2026-12-22 源=sina\n  [41/42] 601318: 拉回 1023 新增 0 范围 2026-11-23~2026-12-22 源=sina\n  [42/42] 600036: 拉回 1023 新增 0 范围 2026-11-23~2026-12-22 源=sina\n[同步完成] 成功 42/42，新增 bar 0\n[仓库] /Users/halo123456/workspace/meridian/scripts/minute_bars.db\n[仓库] 总 bar 数: 43989\n  scale= 5: 43 标的 / 43989 bar / 2026-11-23 13:50:00 ~ 2026-12-22 15:00:00\n  scale=5 库存前5:\n    000001: 1023 bar / 2026-11-23 ~ 2026-12-22\n    000725: 1023 bar / 2026-11-23 ~ 2026-12-22\n    000858: 1023 bar / 2026-11-23 ~ 2026-12-22\n    000977: 1023 bar / 2026-11-23 ~ 2026-12-22\n    002179: 1023 bar / 2026-11-23 ~ 2026-12-22\n"
+    },
+    {
+      "stage": "replay",
+      "ok": true,
+      "tail": ".77%     8.24%   -2.61   48.3%     29\nMR-K2-R20-A-SP5                 -6.09%     8.55%   -2.74   48.3%     29\nMR-K1-R5-S-SP5                  -6.12%     6.89%   -2.76   42.9%     21\nMR-K1-R10-S-SP5                 -6.12%     6.89%   -2.76   42.9%     21\nMR-K3-R10-S-SP5                 -6.21%     8.64%   -3.48   41.2%     51\nMR-K2-R20-S-SP5                 -6.53%     9.04%   -2.91   46.7%     30\nMR-K3-R30-S-SP5                 -6.65%     8.56%   -3.59   35.0%     40\nMR-K3-R30-A-SP5                 -6.74%     8.46%   -3.22   38.5%     39\n\n[成交明细] MR-K1-R5-A-SP5 共 42 笔（前12笔）:\n  2026-11-24 688256 buy        px=  973.51 shares=  100 pnl=     0.00\n  2026-11-25 688256 sell       px=  944.53 shares=  100 pnl= -2973.46\n  2026-11-25 300394 buy        px=  129.44 shares=  700 pnl=     0.00\n  2026-11-26 300394 sell       px=  131.93 shares=  700 pnl=  1668.63\n  2026-11-26 300308 buy        px=  426.81 shares=  200 pnl=     0.00\n  2026-11-27 300308 sell       px=  434.73 shares=  200 pnl=  1514.29\n  2026-11-27 300502 buy        px=  223.41 shares=  400 pnl=     0.00\n  2026-11-30 300502 sell       px=  224.89 shares=  400 pnl=   518.38\n  2026-11-30 300570 buy        px=  123.29 shares=  800 pnl=     0.00\n  2026-12-01 300570 sell       px=  117.81 shares=  800 pnl= -4459.84\n  2026-12-01 603986 buy        px=  242.72 shares=  300 pnl=     0.00\n  2026-12-02 603986 sell       px=  246.88 shares=  300 pnl=  1187.31\n\n[结果] 已保存 /Users/halo123456/workspace/meridian/scripts/minute_replay_result.json\n"
+    }
+  ],
+  "warehouse": {
+    "total_bars": 43989,
+    "coverage": [
+      {
+        "scale": 5,
+        "symbols": 43,
+        "first": "2026-11-23 13:50:00",
+        "last": "2026-12-22 15:00:00"
+      }
+    ]
+  },
+  "top5": [
+    {
+      "name": "MR-K1-R5-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.005,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.048685,
+      "max_drawdown": 0.081585,
+      "sharpe": -1.5645,
+      "win_rate": 0.4762,
+      "trade_count": 21,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R10-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.048685,
+      "max_drawdown": 0.081585,
+      "sharpe": -1.5645,
+      "win_rate": 0.4762,
+      "trade_count": 21,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K2-R10-A-SP5",
+      "params": {
+        "topk": 2,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.052819,
+      "max_drawdown": 0.076188,
+      "sharpe": -2.4226,
+      "win_rate": 0.4706,
+      "trade_count": 34,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K3-R10-A-SP5",
+      "params": {
+        "topk": 3,
+        "min_ret": 0.01,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.054835,
+      "max_drawdown": 0.077266,
+      "sharpe": -2.675,
+      "win_rate": 0.4286,
+      "trade_count": 49,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    },
+    {
+      "name": "MR-K1-R20-A-SP5",
+      "params": {
+        "topk": 1,
+        "min_ret": 0.02,
+        "max_ret": 0.098,
+        "strict": false,
+        "slippage_bp": 5.0
+      },
+      "total_return": -0.055477,
+      "max_drawdown": 0.093071,
+      "sharpe": -1.7762,
+      "win_rate": 0.4444,
+      "trade_count": 18,
+      "nav_points": 22,
+      "date_range": [
+        "2026-11-23",
+        "2026-12-22"
+      ]
+    }
+  ],
+  "note": "14:30买入按5分钟bar的open成交，次日09:30卖出按当日首根bar的open成交；真实分钟价，非日线收盘近似。样本受限于本地分钟库覆盖区间。",
+  "all_ok": true
+}

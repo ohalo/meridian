@@ -1,0 +1,44 @@
+{
+  "date": "20261222",
+  "results": [
+    {
+      "name": "T20261222-TAIL_RELAY-2",
+      "family": "TAIL_RELAY",
+      "strategy_uuid": "3b96ef9d89a647e3a030f0e9403dbb6a",
+      "account_id": "6252273e554f4bbbb48137f36e834987",
+      "backtest_return": 25.34,
+      "paper_return": -1.92,
+      "diff_pp": 27.27,
+      "paper_trades": 14,
+      "last_run_message": "拒单/跳过: 002371.XSHE: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有14笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    },
+    {
+      "name": "T20261222-TAIL_RELAY-101",
+      "family": "TAIL_RELAY",
+      "strategy_uuid": "565494baf6d144b19c54b16814bb5747",
+      "account_id": "af931132ead944849514ca1e0454791c",
+      "backtest_return": 23.96,
+      "paper_return": -0.88,
+      "diff_pp": 24.83,
+      "paper_trades": 10,
+      "last_run_message": "",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有10笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    },
+    {
+      "name": "T20261222-TAIL_RELAY-104",
+      "family": "TAIL_RELAY",
+      "strategy_uuid": "e56db79f15ad4083a530ae4848cc1ebc",
+      "account_id": "731617e2d52c498e818e68df995a37be",
+      "backtest_return": 16.17,
+      "paper_return": -2.15,
+      "diff_pp": 18.31,
+      "paper_trades": 8,
+      "last_run_message": "拒单/跳过: 002371.XSHE: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有8笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    }
+  ]
+}

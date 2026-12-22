@@ -1,0 +1,70 @@
+{
+  "date": "20261222",
+  "results": [
+    {
+      "name": "G20261222-GOLD_DEF-2",
+      "family": "GOLD_DEF",
+      "strategy_uuid": "5eb1fccf521e4d0dbcd65be375a51d96",
+      "account_id": "27a22769ab4c405d9a059144ce55c68b",
+      "backtest_return": 25.85,
+      "paper_return": -2.48,
+      "diff_pp": 28.33,
+      "paper_trades": 3,
+      "last_run_message": "拒单/跳过: 510300.XSHG: 买入数量 <= 0; 518880.XSHG: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测 25.85% vs 模拟 -2.48%，偏差 28.33pp > 8pp；常见原因：不复权行情/费用/T+1/调仓时点差异"
+    },
+    {
+      "name": "G20261222-LOW_VOL-2",
+      "family": "LOW_VOL",
+      "strategy_uuid": "8daefe824b144d108df58ff988b81bae",
+      "account_id": "a58a27370536420cb4988d7dc47aa49f",
+      "backtest_return": 22.56,
+      "paper_return": -2.09,
+      "diff_pp": 24.65,
+      "paper_trades": 5,
+      "last_run_message": "拒单/跳过: 510500.XSHG: 买入数量 <= 0; 510300.XSHG: 卖出数量 <= 0; 510500.XSHG: 可用资金不足; 510300.XSHG: 买入数量 <= 0; 510500.XSHG: 卖出数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测 22.56% vs 模拟 -2.09%，偏差 24.65pp > 8pp；常见原因：不复权行情/费用/T+1/调仓时点差异"
+    },
+    {
+      "name": "G20261222-LOW_VOL-1",
+      "family": "LOW_VOL",
+      "strategy_uuid": "6bfd4766681b488c8cfc307859bf4456",
+      "account_id": "2220fb7ae16e4d078f34397f6ab86bf6",
+      "backtest_return": 16.16,
+      "paper_return": -2.09,
+      "diff_pp": 18.25,
+      "paper_trades": 5,
+      "last_run_message": "拒单/跳过: 510500.XSHG: 买入数量 <= 0; 510300.XSHG: 卖出数量 <= 0; 510500.XSHG: 可用资金不足; 510300.XSHG: 买入数量 <= 0; 510500.XSHG: 卖出数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测 16.16% vs 模拟 -2.09%，偏差 18.25pp > 8pp；常见原因：不复权行情/费用/T+1/调仓时点差异"
+    },
+    {
+      "name": "G20261222-EMA_CROSS-1",
+      "family": "EMA_CROSS",
+      "strategy_uuid": "7987c41919ba4e0480045dfcab5e5ee6",
+      "account_id": "838397a01608487a89514f2faa91fd09",
+      "backtest_return": 14.63,
+      "paper_return": -0.84,
+      "diff_pp": 15.48,
+      "paper_trades": 1,
+      "last_run_message": "",
+      "verdict": "WARN",
+      "diagnosis": "回测 14.63% vs 模拟 -0.84%，偏差 15.48pp > 8pp；常见原因：不复权行情/费用/T+1/调仓时点差异"
+    },
+    {
+      "name": "G20261222-MA_CROSS-3",
+      "family": "MA_CROSS",
+      "strategy_uuid": "b5a14ea6e5ae4914b03df91e624c920e",
+      "account_id": "1b33910b6e7a48a797e9cadbbbbeab67",
+      "backtest_return": 13.23,
+      "paper_return": 0.0,
+      "diff_pp": 13.23,
+      "paper_trades": 0,
+      "last_run_message": "",
+      "verdict": "FAIL",
+      "diagnosis": "零成交（）—— 策略在模拟盘 shim 下未下单"
+    }
+  ]
+}

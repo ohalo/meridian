@@ -1,0 +1,70 @@
+{
+  "date": "20261222",
+  "results": [
+    {
+      "name": "D20261222-LIMITUP-104",
+      "family": "LIMITUP",
+      "strategy_uuid": "50eda4e0f03e4e5e8c8433b5328d35ce",
+      "account_id": "2910f00ab9e24074b192d783748e50d0",
+      "backtest_return": 40.34,
+      "paper_return": 0.4,
+      "diff_pp": 39.95,
+      "paper_trades": 16,
+      "last_run_message": "拒单/跳过: 002371.XSHE: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有16笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    },
+    {
+      "name": "D20261222-CHASE-104",
+      "family": "CHASE",
+      "strategy_uuid": "5a361246e1b44b78bd797bccfd68a8bf",
+      "account_id": "26e891e2923c45f18567797b342e556e",
+      "backtest_return": 27.87,
+      "paper_return": -4.9,
+      "diff_pp": 32.77,
+      "paper_trades": 34,
+      "last_run_message": "拒单/跳过: 002371.XSHE: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有34笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    },
+    {
+      "name": "D20261222-LIMITUP-2",
+      "family": "LIMITUP",
+      "strategy_uuid": "1a5ff40fe18f4cd9811791ab3a158fc6",
+      "account_id": "c1a73541d87543c4b816fdd2813b3868",
+      "backtest_return": 23.0,
+      "paper_return": -1.92,
+      "diff_pp": 24.92,
+      "paper_trades": 14,
+      "last_run_message": "拒单/跳过: 002371.XSHE: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有14笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    },
+    {
+      "name": "D20261222-LIMITUP-100",
+      "family": "LIMITUP",
+      "strategy_uuid": "9878f5ae4dd748adb528e4f3b9870ce5",
+      "account_id": "7a91131cc3e34e2e9b076c191519bd8b",
+      "backtest_return": 11.06,
+      "paper_return": -1.54,
+      "diff_pp": 12.6,
+      "paper_trades": 8,
+      "last_run_message": "",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有8笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    },
+    {
+      "name": "D20261222-LIMITUP-101",
+      "family": "LIMITUP",
+      "strategy_uuid": "48cfbee9dec641babb899f8bacefc881",
+      "account_id": "d5c3d4d570274cecbf0e71afa2b5f78b",
+      "backtest_return": 9.35,
+      "paper_return": -1.83,
+      "diff_pp": 11.18,
+      "paper_trades": 8,
+      "last_run_message": "拒单/跳过: 002371.XSHE: 买入数量 <= 0",
+      "verdict": "WARN",
+      "diagnosis": "回测(2年)与模拟盘(近15日)收益不可比——数据源历史深度不同：回测用rqalpha bundle(止于2026-11-30)，模拟盘用新浪/东财日线(覆盖12-02起)。模拟盘有8笔成交、运行正常，待实盘自然累积后可做同区间对比"
+    }
+  ]
+}

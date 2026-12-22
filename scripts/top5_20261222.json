@@ -1,0 +1,144 @@
+{
+  "date": "20261222",
+  "stats": {
+    "total_strategies": 50,
+    "success_with_metrics": 29,
+    "passed_hard_gate": 21,
+    "rejected": {
+      "failed_or_norun": 21,
+      "low_trades": 4,
+      "high_drawdown": 4
+    },
+    "robust_families": [
+      "BOLL",
+      "GOLD_DEF",
+      "LOW_VOL",
+      "MA_CROSS",
+      "MA_SLOPE",
+      "MOM_ROT"
+    ]
+  },
+  "top5": [
+    {
+      "id": "5eb1fccf521e4d0dbcd65be375a51d96",
+      "name": "G20261222-GOLD_DEF-2",
+      "family": "GOLD_DEF",
+      "params": {
+        "N": 40,
+        "GOLD": "518880.XSHG",
+        "EQUITY": "510300.XSHG"
+      },
+      "universe": [
+        "510300.XSHG",
+        "518880.XSHG"
+      ],
+      "total_return": 0.2585147103999996,
+      "annual_return": 0.13362172851997434,
+      "max_drawdown": 0.2965763948717217,
+      "sharpe": 0.6407402367610113,
+      "trade_count": 53,
+      "win_rate": 0.5194805194805194,
+      "turnover": 26.73730093156779,
+      "batch_tag": "20261222164912",
+      "run_id": "58e24b26cb544e71b9c4c1464ca2644d",
+      "robust": true
+    },
+    {
+      "id": "8daefe824b144d108df58ff988b81bae",
+      "name": "G20261222-LOW_VOL-2",
+      "family": "LOW_VOL",
+      "params": {
+        "N": 60,
+        "TOPK": 2
+      },
+      "universe": [
+        "510300.XSHG",
+        "510500.XSHG",
+        "159915.XSHE",
+        "588000.XSHG"
+      ],
+      "total_return": 0.22561991840000029,
+      "annual_return": 0.11736246538777051,
+      "max_drawdown": 0.28138491769124757,
+      "sharpe": 0.5895981255205979,
+      "trade_count": 110,
+      "win_rate": 0.5108225108225108,
+      "turnover": 2.891705890989387,
+      "batch_tag": "20261222164912",
+      "run_id": "15dd3b2522c147d5b6eea4bc581c93c8",
+      "robust": true
+    },
+    {
+      "id": "6bfd4766681b488c8cfc307859bf4456",
+      "name": "G20261222-LOW_VOL-1",
+      "family": "LOW_VOL",
+      "params": {
+        "N": 20,
+        "TOPK": 2
+      },
+      "universe": [
+        "510300.XSHG",
+        "510500.XSHG",
+        "159915.XSHE",
+        "588000.XSHG"
+      ],
+      "total_return": 0.16158155279999997,
+      "annual_return": 0.08512971928020696,
+      "max_drawdown": 0.28120851604881364,
+      "sharpe": 0.4511489283857445,
+      "trade_count": 110,
+      "win_rate": 0.5086580086580087,
+      "turnover": 3.6120547562707803,
+      "batch_tag": "20261222164912",
+      "run_id": "a535ba63f3a34626b7737e64b6d57db4",
+      "robust": true
+    },
+    {
+      "id": "7987c41919ba4e0480045dfcab5e5ee6",
+      "name": "G20261222-EMA_CROSS-1",
+      "family": "EMA_CROSS",
+      "params": {
+        "FAST": 5,
+        "SLOW": 20,
+        "FRAC": 0.95
+      },
+      "universe": [
+        "510300.XSHG"
+      ],
+      "total_return": 0.1463469759999998,
+      "annual_return": 0.07734358677219788,
+      "max_drawdown": 0.07371707842601453,
+      "sharpe": 0.6888318476689087,
+      "trade_count": 17,
+      "win_rate": 0.27056277056277056,
+      "turnover": 16.645709327824278,
+      "batch_tag": "20261222164912",
+      "run_id": "7b5281cda8fc4ca18ccf9200a0dce6aa",
+      "robust": false
+    },
+    {
+      "id": "a8c731bcfbe046f7bb0646c97c4836bd",
+      "name": "G20261222-GOLD_DEF-3",
+      "family": "GOLD_DEF",
+      "params": {
+        "N": 60,
+        "GOLD": "518880.XSHG",
+        "EQUITY": "510300.XSHG"
+      },
+      "universe": [
+        "510300.XSHG",
+        "518880.XSHG"
+      ],
+      "total_return": 0.12692669120000044,
+      "annual_return": 0.06734968561237964,
+      "max_drawdown": 0.2668496758877756,
+      "sharpe": 0.3675850862719959,
+      "trade_count": 52,
+      "win_rate": 0.5173160173160173,
+      "turnover": 24.738592532001462,
+      "batch_tag": "20261222164912",
+      "run_id": "bdb1f0e325ea48758ab830e616924a30",
+      "robust": true
+    }
+  ]
+}
