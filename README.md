@@ -92,6 +92,32 @@ docker compose up --build -d
 
 `build` / `up -d` / `down` 均安全（volume 保留）；`down -v` 删除 volume，数据永久丢失。
 
+## NAS 自动部署（GitHub → Gitea → NAS）
+
+NAS 上的运行实例（`http://<NAS>:8088`）走「GitHub 权威源 → Gitea 镜像 → NAS cron 自动部署」。完整机制、重建范围与回滚见 [docs/auto-deploy.md](docs/auto-deploy.md)，关键操作如下。
+
+### 提交与同步（实测流程）
+
+```bash
+# 身份：halo26812 / halo26812@yeah.net（仓库已配置）
+git add <files> && git commit -m "..."
+# 推 GitHub：origin 的 HTTPS 无凭据，须走 SSH
+git push git@github.com:ohalo/meridian.git main
+# 触发 Gitea 从 GitHub 拉取（Gitea 为 mirror 仓库，Basic Auth）
+curl -X POST -u '<gitea-user>:<pwd>' \
+  http://<NAS>:8418/api/v1/repos/admin123456/meridian/mirror-sync
+# 核验追平：轮询至返回 SHA == 本地 HEAD
+curl -u '<gitea-user>:<pwd>' \
+  http://<NAS>:8418/api/v1/repos/admin123456/meridian/branches/main
+```
+
+### 关键约定
+
+- NAS cron 每分钟跑 `deploy/deploy.sh`：改 `scripts/**` 只更新代码、不重建不重启容器；改 `backend/**` 才重建 `backend` + `jupyter`；`mariadb` 永不重建（遵守 `AGENTS.md` 最小范围）。
+- 本地 `origin/main` 引用可能过期——判断 GitHub 真实状态用 `git ls-remote origin refs/heads/main`，别信本地引用。
+- HTTPS push 报 `could not read Username` / `terminal prompts disabled` 时改用 SSH；`mirror-sync` 返回 200 只是异步受理，必须轮询 `branches/main` 的 SHA 确认追平。
+- `reports/**`、`*.db`、`.workbuddy/` 已忽略，不进仓库；策略脚本通过 API 存进系统即生效，本地源码提交仅为留档。
+
 ## 本地开发
 
 - 后端（`backend/`）：Flask + rqalpha，默认端口 54321；`DB_TYPE=sqlite` 轻量起（Docker 默认 mariadb）。API 文档见 `backend/README.md`；测试 `python -m unittest discover -s tests`（989 例）。
