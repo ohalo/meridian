@@ -14,6 +14,9 @@ def req(method, path, body=None, timeout=60, _tries=0):
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
             return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        # 协议层错误（4xx/5xx）不重试：读 body 直接抛出，避免把 404 当网络故障
+        raise RuntimeError(f"HTTP {e.code} {method} {path}: {e.read().decode()[:300]}")
     except (urllib.error.URLError, TimeoutError) as e:
         if _tries >= MAX_UNREACHABLE:
             raise SystemExit(f"API 连续 {MAX_UNREACHABLE} 次不可达，中止: {e}")
