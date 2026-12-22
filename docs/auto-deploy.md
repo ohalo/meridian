@@ -39,7 +39,9 @@ curl -u '<user>:<pwd>' \
 **注意事项**（mirror 方式）：
 
 - `mirror-sync` 返回 200 只是异步受理，**必须轮询 `branches/main` 的 SHA** 确认追平，
-  不要推完就以为部署源已更新。
+  不要推完就以为部署源已更新。实测拉取有时延：一次触发后等待 18s 仍未追平，
+  **再触发一次**才在约 18s 后同步过来——所以 SHA 长时间不动时重试一次同步即可，
+  不必改代码或重启服务。
 - 本地 `origin/main` 引用可能过期（fetch URL 是 HTTPS 但无凭据），判断 GitHub
   真实状态用 `git ls-remote origin refs/heads/main`；推送一律走 SSH URL。
 - HTTPS push 会报 `could not read Username` / `terminal prompts disabled`，直接
