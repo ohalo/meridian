@@ -1,14 +1,43 @@
-# 子午 Meridian 自动部署（NAS + Gitea）
+# 子午 Meridian 自动部署（GitHub → Gitea → NAS）
 
-平台代码托管在 NAS 上的 Gitea（`http://<NAS>:8418/admin123456/meridian`），运行实例
-也在同一台 NAS 的 `/vol1/@appshare/meridian`（`docker compose` 项目）。本仓库自带
-一套「推送即部署」的脚本：**推到 `main` → NAS 自动拉取、按改动范围重建镜像、只重启
-受影响服务、健康检查不过自动回滚**。
+**唯一提交入口 = GitHub `https://github.com/ohalo/meridian`**；NAS 上的 Gitea
+（`http://<NAS>:8418/admin123456/meridian`）是它的镜像兼部署源，运行实例在同机
+`/vol1/@appshare/meridian`（`docker compose` 项目）。本仓库自带一套「推送即部署」
+的脚本：**推到 `main` → NAS 自动拉取、按改动范围重建镜像、只重启受影响服务、
+健康检查不过自动回滚**。
+
+## 〇、代码源与同步方向
+
+```
+本机 git push origin main
+   ├─▶ GitHub  ohalo/meridian          （权威源，git@github.com:… SSH）
+   └─▶ Gitea   admin123456/meridian    （部署源，http://<NAS>:8418/…）
+                   ▲
+                   └── 每小时兜底对账：deploy/sync-github.sh（GitHub → Gitea 快进）
+```
+
+一次 `git push` 写两个目标，靠的是 `origin` 的多推送 URL：
+
+```bash
+git remote set-url  origin https://github.com/ohalo/meridian.git        # fetch
+git remote set-url --add --push origin git@github.com:ohalo/meridian.git
+git remote set-url --add --push origin http://<NAS>:8418/admin123456/meridian.git
+```
+
+**为什么不让 Gitea 直接做 GitHub 的拉取镜像**：NAS→GitHub 的 git 通道不稳定——
+同一台机器实测 `curl https://github.com/...` 0.5s 返回 200，而 `git clone`
+常在连接 443 阶段 133s 超时（`git ls-remote` 时通时不通）。把部署链路挂在
+「NAS 去拉 GitHub」上，等于让上线时间随网络抖动；Gitea 侧建镜像仓库时也实测
+`RPC failed; curl 16 Error in the HTTP2 framing layer` 迁移失败。因此：
+
+- 主链路：本机双写，推完 Gitea 立刻有新提交，部署延迟仍 ≤60s；
+- 兜底：`deploy/sync-github.sh` 每小时从 GitHub **只快进**地追平 Gitea
+  （非快进/不可达即放弃并记日志，绝不 force、绝不回退已部署的代码）。
 
 ## 一、形态与取舍
 
 ```
-git push (main)  →  Gitea 裸仓库  →  NAS crontab（每分钟）→ deploy/cron.sh → deploy/deploy.sh
+git push (main)  →  Gitea 裸仓库（本机双写 / 每小时 sync-github.sh 兜底）  →  NAS crontab（每分钟）→ deploy/cron.sh → deploy/deploy.sh
                                                               ├─ git fetch/reset
                                                               ├─ docker compose build <改动范围>
                                                               ├─ docker compose up -d --no-deps <改动范围>
@@ -40,7 +69,8 @@ git push (main)  →  Gitea 裸仓库  →  NAS crontab（每分钟）→ deploy
 
 | 动作 | 做法 |
 |------|------|
-| 部署 | 正常 `git push origin main`，≤60s 后生效，看 `deploy-logs/cron.log` |
+| 部署 | 正常 `git push origin main`（同时写 GitHub 与 Gitea），≤60s 后生效，看 `deploy-logs/cron.log` |
+| Gitea 落后 GitHub | 等每小时 `sync-github.sh` 自动追平，或手工 `bash deploy/sync-github.sh`；日志 `deploy-logs/sync-github.log` |
 | 立刻部署 | NAS 上 `bash /vol1/@appshare/meridian/deploy/deploy.sh`（前台执行，全量输出） |
 | 无新提交也强制重建重启 | `DEPLOY_FORCE=1 bash .../deploy/deploy.sh` |
 | 只看会做什么 | `DRY_RUN=1 bash .../deploy/deploy.sh`（只打印范围，不改工作树/不构建） |
@@ -52,8 +82,9 @@ git push (main)  →  Gitea 裸仓库  →  NAS crontab（每分钟）→ deploy
 
 ```bash
 cd /vol1/@appshare/meridian && git pull --ff-only
-( crontab -l 2>/dev/null | grep -v 'meridian/deploy/cron.sh'; \
-  echo "* * * * * /vol1/@appshare/meridian/deploy/cron.sh >/dev/null 2>&1" ) | crontab -
+( crontab -l 2>/dev/null | grep -v -e 'meridian/deploy/cron.sh' -e 'meridian/deploy/sync-github.sh'; \
+  echo "* * * * * /vol1/@appshare/meridian/deploy/cron.sh >/dev/null 2>&1"; \
+  echo "5 * * * * /vol1/@appshare/meridian/deploy/sync-github.sh >/dev/null 2>&1" ) | crontab -
 crontab -l | tail -3   # 确认已写入
 ```
 
