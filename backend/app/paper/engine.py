@@ -119,6 +119,22 @@ class PaperEngine:
             return {"account_id": account_id, "status": "skipped",
                     "message": "账户已暂停", "trades": 0, "run_id": None}
 
+        # 盘中模式（minute/tick）由 supervisor 在交易时段拉起 intraday runner
+        # 驱动，不走本模块的日线补跑：其策略多为 jq handle_data / run_daily，
+        # 进程内 shim 要求 handle_bar，误判必失败（前端误显示"运行失败"）。
+        # 这里写一条 success 运行记录说明情况：既让 last_run_status 正确反映
+        # "无需补跑"，又不触碰账户净值/持仓（盘中撮合由 runner 独立负责）。
+        # 真正想推进历史行情时，用 daily 账户或 jq_replay 的语料策略。
+        if str(account.get("execution_mode") or "daily") in ("minute", "tick"):
+            run_id = uuid.uuid4().hex
+            started_at = _now_iso()
+            return self._finish_run(
+                run_id, account_id, started_at[:10], "success",
+                started_at, _now_iso(), 0,
+                "盘中模式账户由交易时段的模拟 runner 驱动（9:30-15:00 按实时快照撮合）；"
+                "无需手动日线补跑，本条记录仅表示该账户不需补跑、非策略运行失败。",
+                mode)
+
         # 聚宽风格策略（jq_compat 包装）依赖真实 rqalpha 运行环境，
         # 进程内 shim 无法承载 → 走 rqalpha 子进程重放后端。
         # 源码解析走 strategy_source（统一 id 优先，旧 strategy_id 兼容）；
