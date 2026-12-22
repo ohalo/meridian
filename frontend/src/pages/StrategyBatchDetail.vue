@@ -82,6 +82,7 @@
 
 <script>
 import { getStrategyDetail, getStrategySource, runStrategy } from '@/api/batch';
+import { listStrategies } from '@/api/strategies';
 
 const MAX_RENDER_LINES = 3000;
 
@@ -174,6 +175,17 @@ export default {
           this.sourceError = this.extractError(e, '源码读取失败');
         }
       } catch (e) {
+        // workspace 注册策略（如 AI 生成的 G 系列）不在语料库：详情 404 时
+        // 按名字回查统一登记表，命中则转统一编辑页而非报错
+        try {
+          const res = await listStrategies({ q: this.strategyId, limit: 10 });
+          const hit = (res.items || []).find(
+            (i) => i.name === this.strategyId || i.ref_id === this.strategyId);
+          if (hit && hit.ref_type === 'workspace_file') {
+            this.$router.replace(`/strategies/${hit.id}/edit`);
+            return;
+          }
+        } catch (lookupErr) { /* 回查失败保留原始报错 */ }
         this.errorMessage = this.extractError(e, '策略详情加载失败');
       } finally {
         this.loading = false;

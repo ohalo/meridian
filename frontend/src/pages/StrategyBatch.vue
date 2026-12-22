@@ -116,7 +116,9 @@
                 <tr v-for="run in displayedRuns" :key="run.id"
                     :class="{ 'row-running': run.status === 'running' }">
                   <td class="cell-name">
-                    <router-link :to="`/batch/strategies/${run.strategy_id}`"
+                    <router-link :to="run.strategy_uuid
+                                       ? `/strategies/${run.strategy_uuid}/edit`
+                                       : `/batch/strategies/${run.strategy_id}`"
                                  class="strategy-name link" :title="run.source_path">
                       {{ run.name }}
                     </router-link>
