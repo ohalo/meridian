@@ -51,11 +51,12 @@ def init(context):
 
 def handle_bar(context, bar_dict):
     for s in UNIVERSE:
-        cv = history_bars(s, ${need}, "1d", ["close", "volume"])
-        if cv is None or len(cv) < ${need}:
+        c = history_bars(s, ${need}, "1d", "close")
+        v = history_bars(s, ${need}, "1d", "volume")
+        if c is None or v is None or len(c) < ${need} or len(v) < ${need}:
             continue
-        arr = np.asarray(cv, dtype=float)
-        c, v = arr[:, 0], arr[:, 1]
+        c = np.asarray(c, dtype=float)
+        v = np.asarray(v, dtype=float)
         pos = context.portfolio.positions[s]
         if pos.quantity == 0 and (${buy}):
             order_target_percent(s, FRAC)
@@ -73,6 +74,7 @@ LOOK, HOLD, REB, ABSMIN = ${look}, ${hold}, ${reb}, ${absm}
 
 def init(context):
     context.bar_no = 0
+    context.seen = set()
 
 def handle_bar(context, bar_dict):
     context.bar_no += 1
@@ -84,18 +86,19 @@ def handle_bar(context, bar_dict):
         if c is None or len(c) < LOOK + 1:
             continue
         c = np.asarray(c, dtype=float)
+        context.seen.add(s)
         scored.append((c[-1] / c[-LOOK - 1] - 1.0, s))
     if not scored:
         return
     scored.sort(reverse=True)
     picks = [s for m, s in scored[:HOLD] if m > ABSMIN]
     if not picks and DEF is not None and history_bars(DEF, 2, "1d", "close") is not None:
+        context.seen.add(DEF)
         picks = [DEF]
     frac = 0.98 / len(picks) if picks else 0.0
-    universe = list(UNIVERSE) + ([DEF] if DEF is not None else [])
     for s in picks:
         order_target_percent(s, frac)
-    for s in universe:
+    for s in list(context.seen):
         if s not in picks and context.portfolio.positions[s].quantity > 0:
             order_target_percent(s, 0.0)
 ''')
@@ -216,14 +219,16 @@ def init(context):
 def handle_bar(context, bar_dict):
     need = max(context.ma, 15) + 1
     for s in UNIVERSE:
-        hlc = history_bars(s, need, "1d", ["high", "low", "close"])
-        if hlc is None or len(hlc) < need:
+        h = history_bars(s, need, "1d", "high")
+        l = history_bars(s, need, "1d", "low")
+        c = history_bars(s, need, "1d", "close")
+        if h is None or l is None or c is None or min(len(h), len(l), len(c)) < need:
             continue
-        h = np.asarray(hlc, dtype=float)
-        c = h[:, 2]
-        tr = np.maximum(h[1:, 0] - h[1:, 1],
-                        np.maximum(np.abs(h[1:, 0] - h[:-1, 2]),
-                                   np.abs(h[1:, 1] - h[:-1, 2])))
+        h = np.asarray(h, dtype=float)
+        l = np.asarray(l, dtype=float)
+        c = np.asarray(c, dtype=float)
+        tr = np.maximum(h[1:] - l[1:],
+                        np.maximum(np.abs(h[1:] - c[:-1]), np.abs(l[1:] - c[:-1])))
         atr = max(tr[-14:].mean(), 1e-8)
         pos = context.portfolio.positions[s]
         if pos.quantity == 0:
