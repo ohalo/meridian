@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """统一运行史中心契约测试（H1，规格 2026-12-19-unified-strategy-subsystem.md §5.0-5.1）。
 
-TDD 红灯批：GET /api/backtest/runs（app/backtest/unified_runs.py 聚合 +
-backtest_api.py 路由）与报告库双计修复（aggregate._collect_job 排除
+TDD 红灯批：GET /api/runs（app/backtest/unified_runs.py 聚合 +
+runs_api.py 路由）与报告库双计修复（aggregate._collect_job 排除
 job_id ∈ batch_runs）在本文件落地前全红是预期态。
 
 契约权威：frontend/src/api/runs.js 头注（行契约逐字）：
@@ -24,7 +24,8 @@ from pathlib import Path
 import jwt
 from flask import Flask
 
-from app.api.backtest_api import bp_backtest
+from app.api.runs_api import bp_runs
+from app.api.strategy_files_api import bp_strategy_files
 
 ENV_KEYS = ("BACKTEST_BASE_DIR", "BACKTEST_BATCH_DB_PATH",
             "BACKTEST_PAPER_DB_PATH", "DB_TYPE")
@@ -57,7 +58,8 @@ class UnifiedRunsApiTestCase(unittest.TestCase):
             TESTING=True,
             AUTH_ENABLED=True,
         )
-        app.register_blueprint(bp_backtest)
+        app.register_blueprint(bp_runs)
+        app.register_blueprint(bp_strategy_files)
         self.app = app
         self.client = app.test_client()
         # 先开一次事务初始化 batch 库表（含 strategies 登记表）
@@ -184,7 +186,7 @@ class UnifiedRunsApiTestCase(unittest.TestCase):
         return job_dir
 
     def _list(self, **params):
-        return self.client.get("/api/backtest/runs",
+        return self.client.get("/api/runs",
                                query_string=params,
                                headers=self._auth_headers())
 
@@ -412,7 +414,7 @@ class UnifiedRunsApiTestCase(unittest.TestCase):
                             name="新名字", engine="rqalpha",
                             registry_id="reg-ws-new")
         map_resp = self.client.post(
-            "/api/backtest/strategy-renames",
+            "/api/strategy-files/rename-map",
             json={"from_id": "oldname", "to_id": "newname"},
             headers=self._auth_headers())
         self.assertEqual(map_resp.status_code, 200)
@@ -648,7 +650,7 @@ class UnifiedRunsApiTestCase(unittest.TestCase):
         self.assertIsNone(payload["meta"]["strategy"])
 
     def test_requires_auth(self):
-        resp = self.client.get("/api/backtest/runs")
+        resp = self.client.get("/api/runs")
         self.assertEqual(resp.status_code, 401)
 
 

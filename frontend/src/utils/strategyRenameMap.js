@@ -1,4 +1,4 @@
-import { fetchStrategyRenameMap } from '@/api/backtest';
+import { fetchStrategyRenameMap } from '@/api/strategyFiles';
 
 const STORAGE_KEY = 'backtest_strategy_rename_map_v1';
 

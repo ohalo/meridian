@@ -7,7 +7,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import StrategyEditor from '@/pages/StrategyEditor.vue';
 import { getUnified, listStrategies, saveUnifiedCode, compileUnified, runUnified, renameUnified } from '@/api/strategies';
-import { getStrategy, saveStrategy, compileStrategy, cancelJob, renameStrategy } from '@/api/backtest';
+import { compileStrategy, getStrategy, renameStrategy, saveStrategy } from '@/api/strategyFiles';
+import { cancelJob } from '@/api/runs';
 import { getProgress } from '@/api/batch';
 import axiosInstance from '@/utils/axios';
 
@@ -19,16 +20,18 @@ vi.mock('@/api/strategies', () => ({
   runUnified: vi.fn(),
   renameUnified: vi.fn()
 }));
-vi.mock('@/api/backtest', () => ({
+vi.mock('@/api/strategyFiles', () => ({
   getStrategy: vi.fn(),
   saveStrategy: vi.fn(),
   renameStrategy: vi.fn(),
   compileStrategy: vi.fn(),
-  runBacktest: vi.fn(),
-  getLog: vi.fn(),
-  cancelJob: vi.fn(),
   // strategyRenameMap.js 的具名依赖（test 环境 syncStrategyRenameMap 短路不触发，仅为 import 安全）
   fetchStrategyRenameMap: vi.fn()
+}));
+vi.mock('@/api/runs', () => ({
+  runBacktest: vi.fn(),
+  getLog: vi.fn(),
+  cancelJob: vi.fn()
 }));
 // [白名单·新增用例] 跟踪条唯一进度来源 mock（vi.mock 提升，须与既有 mock 同置文件顶层；
 // 本页依赖链不触 @/api/batch 其余导出，只挂 getProgress，不改既有 mock 的既有导出）

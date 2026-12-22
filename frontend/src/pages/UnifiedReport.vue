@@ -94,8 +94,7 @@
 <script>
 import RunReport from '@/components/RunReport.vue';
 import { fetchReport, BACK_LINKS } from '@/api/report';
-import { getLog } from '@/api/backtest';
-import { getRunNeighbors } from '@/api/runs';
+import { getLog, getRunNeighbors } from '@/api/runs';
 
 // 邻居钮 title 摘要（§5.3）：方向+时间+状态+名称四件套，名称超长截断。
 const NEIGHBOR_NAME_TRUNC = 24;

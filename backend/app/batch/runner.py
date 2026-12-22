@@ -3,7 +3,7 @@
 
 设计要点：
 - job 产物与现有回测任务体系同布局（runs/<date>/<job_id>/ + runs_index +
-  status.json + job_meta.json），现有 /api/backtest/jobs/<id>/result 与
+  status.json + job_meta.json），现有 /api/runs/<id>/result 与
   BacktestResult 详情页直接可用
 - 顺序执行（rqalpha 子进程各自加载 bundle，并行会成倍吃内存）
 - 可续跑：只挑「没有 success 记录」的 runnable 策略；失败可单独重跑

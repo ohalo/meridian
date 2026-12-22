@@ -15,11 +15,11 @@ BACKTEST_BASE_DIR / BACKTEST_BATCH_DB_PATH 环境变量隔离（batch.sqlite3 �
 工作台目录全部落 tmp，绝不写仓库 .local_storage）。
 
 旧端点回归锚（任务 #6，既有用例已覆盖、不重复造）：
-- GET/POST /api/backtest/strategies/<stem>：
+- GET/POST /api/strategy-files/<stem>：
   tests/test_backtest_strategies_api.py::
   BacktestStrategiesApiTestCase::test_get_and_upsert_strategy_return_contract_shape
   （save+get 契约形态；delete/list 同文件覆盖）
-- POST /api/backtest/run 与 jobs 链：tests/test_backtest_jobs_api.py
+- POST /api/runs 与 jobs 链：tests/test_backtest_jobs_api.py
   （test_run_* 系列）。规格红线「旧端点全部保留不动」由这两个文件的
   既有绿基线承载，本文件不重复断言。
 
@@ -325,9 +325,9 @@ class UnifiedRunReceiptTestCase(UnifiedStrategiesApiTestCase):
         params = {"start_date": "2026-01-01", "end_date": "2026-06-30",
                   "cash": 1000000, "benchmark": "000300.XSHG",
                   "frequency": "1d"}
-        # rqalpha 不在测试环境：打桩 backtest_api 的 Thread 挡真实 job 线程
+        # rqalpha 不在测试环境：打桩 runs_api 的 Thread 挡真实 job 线程
         # （先例：test_backtest_jobs_api.py::test_run_idempotency_*）
-        with patch("app.api.backtest_api.threading.Thread"):
+        with patch("app.api.runs_api.threading.Thread"):
             resp = self.client.post(f"/api/strategies/{sid}/run",
                                     json=params,
                                     headers=self._auth_headers())
@@ -584,9 +584,11 @@ class UnifiedRenameTestCase(UnifiedStrategiesApiTestCase):
 
     def setUp(self):
         super().setUp()
-        # 旧 stem 别名端点回归锚需要 bp_backtest（其余类不注册，最小影响面）
-        from app.api.backtest_api import bp_backtest
-        self.app.register_blueprint(bp_backtest)
+        # 旧 stem 别名端点回归锚需要运行/文件两面（其余类不注册，最小影响面）
+        from app.api.runs_api import bp_runs
+        from app.api.strategy_files_api import bp_strategy_files
+        self.app.register_blueprint(bp_runs)
+        self.app.register_blueprint(bp_strategy_files)
 
     def test_rename_workspace_row_success(self):
         sid = self._create_workspace("rename_probe_old", RQALPHA_CODE)
@@ -619,7 +621,7 @@ class UnifiedRenameTestCase(UnifiedStrategiesApiTestCase):
         self.assertEqual(rows[0]["name"], "rename_probe_new")
         self.assertEqual(rows[0]["ref_id"], "rename_probe_new")
         # 旧 stem 端点（旧视图）经别名映射可读新名代码（记录键 id=新 stem）
-        resp = self.client.get("/api/backtest/strategies/rename_probe_old",
+        resp = self.client.get("/api/strategy-files/rename_probe_old",
                                headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         data = resp.get_json()["data"]

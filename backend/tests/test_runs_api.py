@@ -9,7 +9,8 @@ from unittest.mock import Mock, patch
 import jwt
 from flask import Flask
 
-from app.api.backtest_api import bp_backtest
+from app.api.runs_api import bp_runs
+from app.api.strategy_files_api import bp_strategy_files
 from app.backtest.services.runner import (
     save_strategy,
     update_job_index,
@@ -19,7 +20,7 @@ from app.backtest.services.runner import (
 )
 
 
-class BacktestJobsApiTestCase(unittest.TestCase):
+class RunsApiTestCase(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.base_dir = Path(self._tmpdir.name)
@@ -44,7 +45,8 @@ class BacktestJobsApiTestCase(unittest.TestCase):
             # （生产默认 AUTH_ENABLED=false 免登录）
             AUTH_ENABLED=True,
         )
-        app.register_blueprint(bp_backtest)
+        app.register_blueprint(bp_runs)
+        app.register_blueprint(bp_strategy_files)
         self.app = app
         self.client = app.test_client()
 
@@ -136,7 +138,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         }
 
     def test_backtest_routes_require_auth(self):
-        resp = self.client.get("/api/backtest/strategies")
+        resp = self.client.get("/api/strategy-files")
         self.assertEqual(resp.status_code, 401)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "UNAUTHORIZED")
@@ -145,7 +147,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         job_dir = self._create_job_dir("job_status_err")
         write_status(job_dir, "FAILED", "RQALPHA_TIMEOUT", "rqalpha timeout")
 
-        resp = self.client.get("/api/backtest/jobs/job_status_err", headers=self._auth_headers())
+        resp = self.client.get("/api/runs/job_status_err", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         payload = resp.get_json()
         self.assertEqual(payload["status"], "FAILED")
@@ -158,7 +160,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         write_status(job_dir, "RUNNING")
 
         resp = self.client.get(
-            "/api/backtest/jobs/job_not_ready/result",
+            "/api/runs/job_not_ready/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 409)
@@ -172,7 +174,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         (job_dir / "extracted.json").write_text("{}", encoding="utf-8")
 
         resp = self.client.get(
-            "/api/backtest/jobs/job_empty_result/result",
+            "/api/runs/job_empty_result/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -199,7 +201,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         (job_dir / "extracted.json").write_text(json.dumps(payload), encoding="utf-8")
 
         resp = self.client.get(
-            "/api/backtest/jobs/job_result_page/result?page=2&page_size=2",
+            "/api/runs/job_result_page/result?page=2&page_size=2",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -228,7 +230,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         (job_dir / "extracted.json").write_text(json.dumps(payload), encoding="utf-8")
 
         resp = self.client.get(
-            "/api/backtest/jobs/job_result_benchmark_nav/result",
+            "/api/runs/job_result_benchmark_nav/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -250,7 +252,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         (job_dir / "extracted.json").write_text(json.dumps(payload), encoding="utf-8")
 
         resp = self.client.get(
-            "/api/backtest/jobs/job_result_legacy_benchmark/result",
+            "/api/runs/job_result_legacy_benchmark/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -285,7 +287,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         uid = self._seed_registry("demo")
         self._finished_job("job_uuid_ok", strategy_id="demo")
         resp = self.client.get(
-            "/api/backtest/jobs/job_uuid_ok/result",
+            "/api/runs/job_uuid_ok/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -299,7 +301,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         # job_meta 有 strategy_id 但登记表无行（未登记/已解除登记）→ null 禁造
         self._finished_job("job_uuid_none", strategy_id="demo")
         resp = self.client.get(
-            "/api/backtest/jobs/job_uuid_none/result",
+            "/api/runs/job_uuid_none/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -309,7 +311,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         # 无 job_meta（历史 job）→ null，端点不因此 500
         self._finished_job("job_uuid_meta", strategy_id=None)
         resp = self.client.get(
-            "/api/backtest/jobs/job_uuid_meta/result",
+            "/api/runs/job_uuid_meta/result",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -320,7 +322,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         (job_dir / "run.log").write_text("line1\nline2\nline3\n", encoding="utf-8")
 
         resp_offset = self.client.get(
-            "/api/backtest/jobs/job_log_inc/log?offset=6",
+            "/api/runs/job_log_inc/log?offset=6",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp_offset.status_code, 200)
@@ -330,7 +332,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         self.assertEqual(payload_offset["next_offset"], len("line1\nline2\nline3\n"))
 
         resp_tail = self.client.get(
-            "/api/backtest/jobs/job_log_inc/log?tail=6",
+            "/api/runs/job_log_inc/log?tail=6",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp_tail.status_code, 200)
@@ -342,9 +344,9 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         (job_dir / "run.log").write_text("line\n", encoding="utf-8")
 
         cases = [
-            "/api/backtest/jobs/job_log_bad/log?offset=-1",
-            "/api/backtest/jobs/job_log_bad/log?tail=0",
-            "/api/backtest/jobs/job_log_bad/log?offset=1&tail=2",
+            "/api/runs/job_log_bad/log?offset=-1",
+            "/api/runs/job_log_bad/log?tail=0",
+            "/api/runs/job_log_bad/log?offset=1&tail=2",
         ]
         for url in cases:
             with self.subTest(url=url):
@@ -356,12 +358,12 @@ class BacktestJobsApiTestCase(unittest.TestCase):
     def test_run_idempotency_reuses_job_id_within_window(self):
         self._save_strategy("demo", "def init(context):\n    pass\n")
         body = self._valid_run_body("demo")
-        with patch("app.api.backtest_api.threading.Thread") as thread_cls:
+        with patch("app.api.runs_api.threading.Thread") as thread_cls:
             thread_instance = Mock()
             thread_cls.return_value = thread_instance
 
-            first = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
-            second = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+            first = self.client.post("/api/runs", json=body, headers=self._auth_headers())
+            second = self.client.post("/api/runs", json=body, headers=self._auth_headers())
 
             self.assertEqual(first.status_code, 200)
             self.assertEqual(second.status_code, 200)
@@ -375,10 +377,10 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         strategy_id = "ETF_轮动-2026"
         self._save_strategy(strategy_id, "def init(context):\n    pass\n")
         body = self._valid_run_body(strategy_id)
-        with patch("app.api.backtest_api.threading.Thread") as thread_cls:
+        with patch("app.api.runs_api.threading.Thread") as thread_cls:
             thread_instance = Mock()
             thread_cls.return_value = thread_instance
-            resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+            resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         self.assertIn("job_id", resp.get_json())
         self.assertEqual(thread_cls.call_count, 1)
@@ -388,10 +390,10 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         strategy_id = "alpha.v1"
         self._save_strategy(strategy_id, "def init(context):\n    pass\n")
         body = self._valid_run_body(strategy_id)
-        with patch("app.api.backtest_api.threading.Thread") as thread_cls:
+        with patch("app.api.runs_api.threading.Thread") as thread_cls:
             thread_instance = Mock()
             thread_cls.return_value = thread_instance
-            resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+            resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         self.assertIn("job_id", resp.get_json())
 
@@ -400,7 +402,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         for strategy_id in invalid_ids:
             with self.subTest(strategy_id=strategy_id):
                 body = self._valid_run_body(strategy_id)
-                resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+                resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
                 self.assertEqual(resp.status_code, 400)
                 payload = resp.get_json()
                 self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
@@ -411,7 +413,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         body = self._valid_run_body("demo")
         body["frequency"] = "2d"
 
-        resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+        resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
         self.assertEqual(resp.status_code, 400)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
@@ -433,7 +435,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
                 body = self._valid_run_body("demo")
                 body["benchmark"] = benchmark
                 resp = self.client.post(
-                    "/api/backtest/run", json=body, headers=self._auth_headers())
+                    "/api/runs", json=body, headers=self._auth_headers())
                 self.assertEqual(resp.status_code, 400)
                 payload = resp.get_json()
                 self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
@@ -448,10 +450,10 @@ class BacktestJobsApiTestCase(unittest.TestCase):
             with self.subTest(benchmark=benchmark):
                 body = self._valid_run_body("demo")
                 body["benchmark"] = benchmark
-                with patch("app.api.backtest_api.threading.Thread") as thread_cls:
+                with patch("app.api.runs_api.threading.Thread") as thread_cls:
                     thread_cls.return_value = Mock()
                     resp = self.client.post(
-                        "/api/backtest/run", json=body,
+                        "/api/runs", json=body,
                         headers=self._auth_headers())
                 self.assertEqual(resp.status_code, 200)
                 self.assertIn("job_id", resp.get_json())
@@ -462,7 +464,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         body["start_date"] = "2020-12-31"
         body["end_date"] = "2020-01-01"
 
-        resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+        resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
         self.assertEqual(resp.status_code, 400)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
@@ -473,7 +475,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         body = self._valid_run_body("demo")
         body["cash"] = 0
 
-        resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+        resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
         self.assertEqual(resp.status_code, 400)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
@@ -482,7 +484,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
     def test_run_returns_404_for_missing_strategy(self):
         body = self._valid_run_body("no_such_strategy")
 
-        resp = self.client.post("/api/backtest/run", json=body, headers=self._auth_headers())
+        resp = self.client.post("/api/runs", json=body, headers=self._auth_headers())
         self.assertEqual(resp.status_code, 404)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "NOT_FOUND")
@@ -513,7 +515,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         )
 
         resp_page_1 = self.client.get(
-            "/api/backtest/strategies/alpha/jobs?limit=1&offset=0",
+            "/api/runs/strategy/alpha?limit=1&offset=0",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp_page_1.status_code, 200)
@@ -525,7 +527,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         self.assertEqual(payload_page_1["jobs"][0]["params"]["benchmark"], "000300.XSHG")
 
         resp_page_2 = self.client.get(
-            "/api/backtest/strategies/alpha/jobs?limit=1&offset=1",
+            "/api/runs/strategy/alpha?limit=1&offset=1",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp_page_2.status_code, 200)
@@ -551,7 +553,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         )
 
         resp = self.client.get(
-            "/api/backtest/strategies/alpha/jobs?status=FAILED",
+            "/api/runs/strategy/alpha?status=FAILED",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -570,7 +572,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         )
 
         resp = self.client.get(
-            "/api/backtest/strategies/alpha/jobs?limit=10&offset=0",
+            "/api/runs/strategy/alpha?limit=10&offset=0",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -605,7 +607,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
             )
 
         resp = self.client.get(
-            "/api/backtest/strategies/meta_demo/jobs",
+            "/api/runs/strategy/meta_demo",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -616,7 +618,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
 
     def test_strategy_jobs_list_invalid_status_returns_400(self):
         resp = self.client.get(
-            "/api/backtest/strategies/alpha/jobs?status=UNKNOWN",
+            "/api/runs/strategy/alpha?status=UNKNOWN",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 400)
@@ -641,14 +643,14 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         )
 
         map_resp = self.client.post(
-            "/api/backtest/strategy-renames",
+            "/api/strategy-files/rename-map",
             json={"from_id": "demo", "to_id": "alpha"},
             headers=self._auth_headers(),
         )
         self.assertEqual(map_resp.status_code, 200)
 
         resp = self.client.get(
-            "/api/backtest/strategies/alpha/jobs",
+            "/api/runs/strategy/alpha",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 200)
@@ -660,7 +662,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
 
     def test_strategy_jobs_list_limit_gt_1000_returns_400(self):
         resp = self.client.get(
-            "/api/backtest/strategies/alpha/jobs?limit=1001",
+            "/api/runs/strategy/alpha?limit=1001",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 400)
@@ -673,7 +675,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         write_status(job_dir, "FAILED", "RQALPHA_TIMEOUT", "rqalpha timeout")
 
         first = self.client.delete(
-            "/api/backtest/jobs/job_delete_demo",
+            "/api/runs/job_delete_demo",
             headers=self._auth_headers(),
         )
         self.assertEqual(first.status_code, 200)
@@ -683,7 +685,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         self.assertEqual(first_payload["data"]["deleted"], True)
 
         second = self.client.delete(
-            "/api/backtest/jobs/job_delete_demo",
+            "/api/runs/job_delete_demo",
             headers=self._auth_headers(),
         )
         self.assertEqual(second.status_code, 404)
@@ -697,7 +699,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         write_status(job_dir, "FAILED", "RQALPHA_TIMEOUT", "rqalpha timeout")
 
         resp = self.client.delete(
-            "/api/backtest/jobs/job_delete_nonadmin",
+            "/api/runs/job_delete_nonadmin",
             headers=self._auth_headers(is_admin=False),
         )
         self.assertEqual(resp.status_code, 403)
@@ -707,7 +709,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         # 门槛在删除动作之前：任务目录原样保留
         self.assertTrue(job_dir.exists())
 
-    # ---- 三审 I3：POST /api/backtest/jobs/<job_id>/cancel——复用
+    # ---- 三审 I3：POST /api/runs/<job_id>/cancel——复用
     # runner.request_job_cancel（worker 轮询 is_cancel_requested 终止任务）。
     # 方法直接挂本类：子类继承会让 unittest 重跑父类全部用例（计数虚增）。
 
@@ -715,7 +717,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         # job 不存在（jobs_index/job 目录皆无）→ 404（与相邻 GET/DELETE
         # /jobs/<id> 的 NOT_FOUND 契约一致）
         resp = self.client.post(
-            "/api/backtest/jobs/no_such_job/cancel",
+            "/api/runs/no_such_job/cancel",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 404)
@@ -733,7 +735,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         write_status(job_dir, "QUEUED")
         try:
             resp = self.client.post(
-                f"/api/backtest/jobs/{job_id}/cancel",
+                f"/api/runs/{job_id}/cancel",
                 headers=self._auth_headers(),
             )
             self.assertEqual(resp.status_code, 200)
@@ -754,7 +756,7 @@ class BacktestJobsApiTestCase(unittest.TestCase):
         job_id = "job_cancel_nonadmin"
         self._create_job_dir(job_id)
         resp = self.client.post(
-            f"/api/backtest/jobs/{job_id}/cancel",
+            f"/api/runs/{job_id}/cancel",
             headers=self._auth_headers(is_admin=False),
         )
         self.assertEqual(resp.status_code, 403)

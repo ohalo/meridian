@@ -11,11 +11,12 @@ from unittest.mock import Mock, patch
 import jwt
 from flask import Flask
 
-from app.api.backtest_api import bp_backtest
+from app.api.runs_api import bp_runs
+from app.api.strategy_files_api import bp_strategy_files
 from app.backtest.services.runner import load_strategy, save_strategy, update_job_index, write_job_index
 
 
-class BacktestStrategiesApiTestCase(unittest.TestCase):
+class StrategyFilesApiTestCase(unittest.TestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
         self.base_dir = self._tmpdir.name
@@ -32,7 +33,8 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
             # （生产默认 AUTH_ENABLED=false 免登录）
             AUTH_ENABLED=True,
         )
-        app.register_blueprint(bp_backtest)
+        app.register_blueprint(bp_runs)
+        app.register_blueprint(bp_strategy_files)
         self.app = app
         self.client = app.test_client()
 
@@ -68,7 +70,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         return {"Authorization": token}
 
     def test_list_strategies_empty(self):
-        resp = self.client.get("/api/backtest/strategies", headers=self._auth_headers())
+        resp = self.client.get("/api/strategy-files", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         payload = resp.get_json()
         self.assertEqual(payload["code"], 200)
@@ -80,7 +82,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self._set_strategy("beta", "def init(context):\n    pass\n", 1700000200)
         self._set_strategy("gamma", "def init(context):\n    pass\n", 1700000100)
 
-        resp = self.client.get("/api/backtest/strategies", headers=self._auth_headers())
+        resp = self.client.get("/api/strategy-files", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         payload = resp.get_json()
         self.assertEqual(payload["code"], 200)
@@ -98,7 +100,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self._set_strategy("other", "print('b')\n", 1700000050)
         self._set_strategy("demo_new", "print('c')\n", 1700000100)
 
-        resp = self.client.get("/api/backtest/strategies?q=demo&limit=1&offset=1", headers=self._auth_headers())
+        resp = self.client.get("/api/strategy-files?q=demo&limit=1&offset=1", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         payload = resp.get_json()
         data = payload["data"]
@@ -113,7 +115,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         legacy_path.write_text("print('legacy')\n", encoding="utf-8")
         os.utime(legacy_path, (1700000000, 1700000000))
 
-        resp = self.client.get("/api/backtest/strategies", headers=self._auth_headers())
+        resp = self.client.get("/api/strategy-files", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         payload = resp.get_json()
         data = payload["data"]
@@ -127,7 +129,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_get_and_upsert_strategy_return_contract_shape(self):
         post_resp = self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "def init(context):\n    pass\n"},
             headers=self._auth_headers(),
         )
@@ -141,7 +143,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertIn("updated_at", post_data)
         self.assertIn("size", post_data)
 
-        get_resp = self.client.get("/api/backtest/strategies/demo", headers=self._auth_headers())
+        get_resp = self.client.get("/api/strategy-files/demo", headers=self._auth_headers())
         self.assertEqual(get_resp.status_code, 200)
         get_payload = get_resp.get_json()
         self.assertEqual(get_payload["code"], 200)
@@ -156,39 +158,39 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
     def test_delete_strategy_success(self):
         # 注意：不能用 "demo"/"golden_cross_demo"——它们是内置策略 id，删除受产品保护（400）
         self.client.post(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             json={"code": "print('x')\n"},
             headers=self._auth_headers(),
         )
 
-        delete_resp = self.client.delete("/api/backtest/strategies/alpha", headers=self._auth_headers())
+        delete_resp = self.client.delete("/api/strategy-files/alpha", headers=self._auth_headers())
         self.assertEqual(delete_resp.status_code, 200)
         delete_payload = delete_resp.get_json()
         self.assertEqual(delete_payload["code"], 200)
         self.assertEqual(delete_payload["message"], "deleted")
         self.assertEqual(delete_payload["data"], {"strategy_id": "alpha", "deleted": True})
 
-        get_resp = self.client.get("/api/backtest/strategies/alpha", headers=self._auth_headers())
+        get_resp = self.client.get("/api/strategy-files/alpha", headers=self._auth_headers())
         self.assertEqual(get_resp.status_code, 404)
 
     def test_delete_builtin_strategy_returns_400(self):
         # 锁定产品语义：内置策略（demo / golden_cross_demo）不可删除
         for builtin_id in ("demo", "golden_cross_demo"):
             with self.subTest(builtin_id=builtin_id):
-                resp = self.client.delete(f"/api/backtest/strategies/{builtin_id}", headers=self._auth_headers())
+                resp = self.client.delete(f"/api/strategy-files/{builtin_id}", headers=self._auth_headers())
                 self.assertEqual(resp.status_code, 400)
                 payload = resp.get_json()
                 self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
                 self.assertIn("built-in", payload["error"]["message"])
 
         resp = self.client.delete(
-            "/api/backtest/strategies/demo?cascade=true",
+            "/api/strategy-files/demo?cascade=true",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 400)
 
     def test_delete_strategy_not_found_returns_404(self):
-        resp = self.client.delete("/api/backtest/strategies/not-exists", headers=self._auth_headers())
+        resp = self.client.delete("/api/strategy-files/not-exists", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 404)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "NOT_FOUND")
@@ -196,13 +198,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
     def test_delete_strategy_referenced_returns_409(self):
         # 注意：不能用 "demo"——内置策略 id 删除直接 400，到不了引用检查
         self.client.post(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             json={"code": "print('x')\n"},
             headers=self._auth_headers(),
         )
         self._seed_strategy_reference("alpha", "job_ref_1")
 
-        resp = self.client.delete("/api/backtest/strategies/alpha", headers=self._auth_headers())
+        resp = self.client.delete("/api/strategy-files/alpha", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 409)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "CONFLICT")
@@ -212,12 +214,12 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_delete_strategy_cascade_removes_jobs_and_rename_map(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "print('x')\n"},
             headers=self._auth_headers(),
         )
         rename_resp = self.client.post(
-            "/api/backtest/strategies/demo/rename",
+            "/api/strategy-files/demo/rename",
             json={"to_id": "alpha"},
             headers=self._auth_headers(),
         )
@@ -226,17 +228,17 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self._seed_strategy_reference("demo", "job_demo_legacy")
         self._seed_strategy_reference("alpha", "job_alpha_current")
 
-        resp = self.client.delete("/api/backtest/strategies/demo?cascade=true", headers=self._auth_headers())
+        resp = self.client.delete("/api/strategy-files/demo?cascade=true", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 200)
         payload = resp.get_json()
         self.assertTrue(payload["ok"])
         self.assertEqual(payload["data"]["strategy_id"], "alpha")
         self.assertEqual(payload["data"]["deleted_jobs"], 2)
 
-        get_resp = self.client.get("/api/backtest/strategies/alpha", headers=self._auth_headers())
+        get_resp = self.client.get("/api/strategy-files/alpha", headers=self._auth_headers())
         self.assertEqual(get_resp.status_code, 404)
 
-        map_resp = self.client.get("/api/backtest/strategy-renames", headers=self._auth_headers())
+        map_resp = self.client.get("/api/strategy-files/rename-map", headers=self._auth_headers())
         self.assertEqual(map_resp.status_code, 200)
         self.assertEqual(map_resp.get_json()["data"]["map"], {})
 
@@ -246,18 +248,18 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertFalse(index_alpha.exists())
 
     def test_delete_strategy_cascade_not_found_returns_404(self):
-        resp = self.client.delete("/api/backtest/strategies/not-exists?cascade=true", headers=self._auth_headers())
+        resp = self.client.delete("/api/strategy-files/not-exists?cascade=true", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 404)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "NOT_FOUND")
 
     def test_list_strategies_invalid_limit_or_offset_returns_400(self):
         cases = [
-            "/api/backtest/strategies?limit=0",
-            "/api/backtest/strategies?limit=501",
-            "/api/backtest/strategies?limit=abc",
-            "/api/backtest/strategies?offset=-1",
-            "/api/backtest/strategies?offset=abc",
+            "/api/strategy-files?limit=0",
+            "/api/strategy-files?limit=501",
+            "/api/strategy-files?limit=abc",
+            "/api/strategy-files?offset=-1",
+            "/api/strategy-files?offset=abc",
         ]
         for url in cases:
             with self.subTest(url=url):
@@ -269,14 +271,14 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
                 self.assertEqual(payload["error"]["code"], "INVALID_ARGUMENT")
 
     def test_list_strategies_without_auth_header_returns_401(self):
-        resp = self.client.get("/api/backtest/strategies")
+        resp = self.client.get("/api/strategy-files")
         self.assertEqual(resp.status_code, 401)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "UNAUTHORIZED")
 
     def test_strategy_id_invalid_returns_400(self):
         resp = self.client.post(
-            "/api/backtest/strategies/bad$id",
+            "/api/strategy-files/bad$id",
             json={"code": "print('x')"},
             headers=self._auth_headers(),
         )
@@ -293,7 +295,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
             with self.subTest(strategy_id=strategy_id):
                 encoded_id = quote(strategy_id, safe="")
                 save_resp = self.client.post(
-                    f"/api/backtest/strategies/{encoded_id}",
+                    f"/api/strategy-files/{encoded_id}",
                     json={"code": "def init(context):\n    pass\n"},
                     headers=headers,
                 )
@@ -302,7 +304,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
                 self.assertEqual(save_payload["data"]["id"], strategy_id)
 
                 get_resp = self.client.get(
-                    f"/api/backtest/strategies/{encoded_id}",
+                    f"/api/strategy-files/{encoded_id}",
                     headers=headers,
                 )
                 self.assertEqual(get_resp.status_code, 200)
@@ -312,20 +314,20 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         headers = self._auth_headers()
         strategy_id = "alpha.v1"
         save_resp = self.client.post(
-            f"/api/backtest/strategies/{quote(strategy_id, safe='')}",
+            f"/api/strategy-files/{quote(strategy_id, safe='')}",
             json={"code": "def init(context):\n    pass\n"},
             headers=headers,
         )
         self.assertEqual(save_resp.status_code, 200)
         get_resp = self.client.get(
-            f"/api/backtest/strategies/{quote(strategy_id, safe='')}",
+            f"/api/strategy-files/{quote(strategy_id, safe='')}",
             headers=headers,
         )
         self.assertEqual(get_resp.status_code, 200)
         self.assertEqual(get_resp.get_json()["data"]["id"], strategy_id)
 
     def test_not_found_route_returns_json_error_body(self):
-        resp = self.client.get("/api/backtest/not-found-route", headers=self._auth_headers())
+        resp = self.client.get("/api/strategy-files/deep/not-found-route", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 404)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "NOT_FOUND")
@@ -333,7 +335,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertNotIn("<html", resp.get_data(as_text=True).lower())
 
     def test_method_not_allowed_returns_json_error_body(self):
-        resp = self.client.post("/api/backtest/jobs/job_foo", headers=self._auth_headers())
+        resp = self.client.post("/api/runs/job_foo", headers=self._auth_headers())
         self.assertEqual(resp.status_code, 405)
         payload = resp.get_json()
         self.assertEqual(payload["error"]["code"], "METHOD_NOT_ALLOWED")
@@ -342,7 +344,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_strategy_path_traversal_attempt_returns_json_error_body(self):
         resp = self.client.get(
-            "/api/backtest/strategies/..%2F..%2Fetc%2Fpasswd",
+            "/api/strategy-files/..%2F..%2Fetc%2Fpasswd",
             headers=self._auth_headers(),
         )
         self.assertEqual(resp.status_code, 404)
@@ -355,13 +357,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         # 注意：不能用 "demo"——空 code 时 compile 走 load_strategy，内置 id 会被内置代码遮蔽，
         # 测不到"使用已存代码"这一语义
         self.client.post(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             json={"code": "def init(context):\n    pass\n"},
             headers=self._auth_headers(),
         )
 
         resp = self.client.post(
-            "/api/backtest/strategies/alpha/compile",
+            "/api/strategy-files/alpha/compile",
             json={"code": "   "},
             headers=self._auth_headers(),
         )
@@ -375,13 +377,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_allows_installed_third_party_dependency(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "def init(context):\n    pass\n"},
             headers=self._auth_headers(),
         )
 
         resp = self.client.post(
-            "/api/backtest/strategies/demo/compile",
+            "/api/strategy-files/demo/compile",
             json={"code": "import flask\n\ndef init(context):\n    pass\n"},
             headers=self._auth_headers(),
         )
@@ -395,13 +397,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         # 注意：不能用 "demo"——load_strategy 对内置 id 短路返回内置代码，遮蔽已存文件
         original_code = "def init(context):\n    pass\n"
         self.client.post(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             json={"code": original_code},
             headers=self._auth_headers(),
         )
 
         resp = self.client.post(
-            "/api/backtest/strategies/alpha/compile",
+            "/api/strategy-files/alpha/compile",
             json={"code": "def init(:\n    pass\n"},
             headers=self._auth_headers(),
         )
@@ -418,13 +420,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_missing_dependency_returns_422(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "def init(context):\n    pass\n"},
             headers=self._auth_headers(),
         )
 
         resp = self.client.post(
-            "/api/backtest/strategies/demo/compile",
+            "/api/strategy-files/demo/compile",
             json={"code": "import package_that_should_not_exist_12345\n"},
             headers=self._auth_headers(),
         )
@@ -439,7 +441,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_invalid_code_type_returns_400(self):
         resp = self.client.post(
-            "/api/backtest/strategies/demo/compile",
+            "/api/strategy-files/demo/compile",
             json={"code": 123},
             headers=self._auth_headers(),
         )
@@ -452,7 +454,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_invalid_strategy_id_returns_400(self):
         resp = self.client.post(
-            "/api/backtest/strategies/bad$id/compile",
+            "/api/strategy-files/bad$id/compile",
             json={"code": "print('x')\n"},
             headers=self._auth_headers(),
         )
@@ -464,7 +466,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_non_admin_returns_403(self):
         resp = self.client.post(
-            "/api/backtest/strategies/demo/compile",
+            "/api/strategy-files/demo/compile",
             json={"code": "print('x')\n"},
             headers=self._auth_headers(is_admin=False),
         )
@@ -476,7 +478,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
     def test_save_strategy_non_admin_returns_403(self):
         # 与 compile 同门槛：保存策略代码（将被子进程执行）需要 admin
         resp = self.client.post(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             json={"code": "print('x')\n"},
             headers=self._auth_headers(is_admin=False),
         )
@@ -487,7 +489,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertEqual(payload["error"]["message"], "admin role required")
         # 未落盘：admin 身份读取应为 404
         get_resp = self.client.get(
-            "/api/backtest/strategies/alpha", headers=self._auth_headers())
+            "/api/strategy-files/alpha", headers=self._auth_headers())
         self.assertEqual(get_resp.status_code, 404)
 
     def test_run_backtest_non_admin_returns_403(self):
@@ -499,7 +501,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
             "end_date": "2020-12-31",
         }
         resp = self.client.post(
-            "/api/backtest/run", json=body,
+            "/api/runs", json=body,
             headers=self._auth_headers(is_admin=False),
         )
         self.assertEqual(resp.status_code, 403)
@@ -512,7 +514,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         # rename 可携带 code 覆盖（改写策略代码）——与 save/run/compile
         # 同门槛；非 admin 拒绝且无任何副作用
         resp = self.client.post(
-            "/api/backtest/strategies/demo/rename",
+            "/api/strategy-files/demo/rename",
             json={"to_id": "alpha", "code": "print('evil')\n"},
             headers=self._auth_headers(is_admin=False),
         )
@@ -522,7 +524,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertEqual(payload["error"]["code"], "FORBIDDEN")
         self.assertEqual(payload["error"]["message"], "admin role required")
         # 重命名映射未被写入
-        map_resp = self.client.get("/api/backtest/strategy-renames",
+        map_resp = self.client.get("/api/strategy-files/rename-map",
                                    headers=self._auth_headers())
         self.assertEqual(map_resp.get_json()["data"]["map"], {})
 
@@ -530,7 +532,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         # 删除策略代码（工作台文件，可带 cascade 联删）——与 save 同门槛
         self._set_strategy("alpha", "print('x')\n", 1700000000)
         resp = self.client.delete(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             headers=self._auth_headers(is_admin=False),
         )
         self.assertEqual(resp.status_code, 403)
@@ -540,13 +542,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertEqual(payload["error"]["message"], "admin role required")
         # 未被删除：admin 身份仍可读回
         get_resp = self.client.get(
-            "/api/backtest/strategies/alpha", headers=self._auth_headers())
+            "/api/strategy-files/alpha", headers=self._auth_headers())
         self.assertEqual(get_resp.status_code, 200)
 
     def test_upsert_strategy_renames_non_admin_returns_403(self):
         # 别名映射影响 job 列表别名解析的审计一致性——与 rename 同门槛
         resp = self.client.post(
-            "/api/backtest/strategy-renames",
+            "/api/strategy-files/rename-map",
             json={"from_id": "demo", "to_id": "alpha"},
             headers=self._auth_headers(is_admin=False),
         )
@@ -556,7 +558,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertEqual(payload["error"]["code"], "FORBIDDEN")
         self.assertEqual(payload["error"]["message"], "admin role required")
         # 映射未被写入
-        map_resp = self.client.get("/api/backtest/strategy-renames",
+        map_resp = self.client.get("/api/strategy-files/rename-map",
                                    headers=self._auth_headers())
         self.assertEqual(map_resp.get_json()["data"]["map"], {})
 
@@ -571,11 +573,11 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
             "benchmark": "000300.XSHG",
             "frequency": "1d",
         }
-        with patch("app.api.backtest_api.threading.Thread") as thread_cls:
+        with patch("app.api.runs_api.threading.Thread") as thread_cls:
             thread_instance = Mock()
             thread_cls.return_value = thread_instance
             resp = self.client.post(
-                "/api/backtest/run", json=body,
+                "/api/runs", json=body,
                 headers=self._auth_headers(is_admin=True),
             )
         self.assertEqual(resp.status_code, 200)
@@ -585,7 +587,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_internal_error_returns_500(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "def init(context):\n    pass\n"},
             headers=self._auth_headers(),
         )
@@ -595,9 +597,9 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
             "stderr": "compile timeout after 10s",
             "diagnostics": [{"line": 0, "column": 0, "level": "error", "message": "compile timeout after 10s"}],
         }
-        with patch("app.api.backtest_api.compile_strategy_debug", return_value=(fake_result, "internal_error")):
+        with patch("app.api.strategy_files_api.compile_strategy_debug", return_value=(fake_result, "internal_error")):
             resp = self.client.post(
-                "/api/backtest/strategies/demo/compile",
+                "/api/strategy-files/demo/compile",
                 json={},
                 headers=self._auth_headers(),
             )
@@ -608,7 +610,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_compile_strategy_missing_saved_code_returns_400(self):
         resp = self.client.post(
-            "/api/backtest/strategies/not_found/compile",
+            "/api/strategy-files/not_found/compile",
             json={},
             headers=self._auth_headers(),
         )
@@ -619,13 +621,13 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_strategy_rename_success_writes_map_and_supports_alias_read(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "print('demo')\n"},
             headers=self._auth_headers(),
         )
 
         rename_resp = self.client.post(
-            "/api/backtest/strategies/demo/rename",
+            "/api/strategy-files/demo/rename",
             json={"to_id": "alpha"},
             headers=self._auth_headers(),
         )
@@ -636,12 +638,12 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertEqual(rename_payload["data"]["to_id"], "alpha")
         self.assertTrue(rename_payload["data"]["deleted_old"])
 
-        map_resp = self.client.get("/api/backtest/strategy-renames", headers=self._auth_headers())
+        map_resp = self.client.get("/api/strategy-files/rename-map", headers=self._auth_headers())
         self.assertEqual(map_resp.status_code, 200)
         mapping = map_resp.get_json()["data"]["map"]
         self.assertEqual(mapping.get("demo"), "alpha")
 
-        alias_get_resp = self.client.get("/api/backtest/strategies/demo", headers=self._auth_headers())
+        alias_get_resp = self.client.get("/api/strategy-files/demo", headers=self._auth_headers())
         self.assertEqual(alias_get_resp.status_code, 200)
         self.assertEqual(alias_get_resp.get_json()["data"]["id"], "alpha")
 
@@ -651,14 +653,14 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         to_id = "ETF_轮动-2026"
 
         create_resp = self.client.post(
-            f"/api/backtest/strategies/{quote(from_id, safe='')}",
+            f"/api/strategy-files/{quote(from_id, safe='')}",
             json={"code": "print('demo')\n"},
             headers=headers,
         )
         self.assertEqual(create_resp.status_code, 200)
 
         rename_resp = self.client.post(
-            f"/api/backtest/strategies/{quote(from_id, safe='')}/rename",
+            f"/api/strategy-files/{quote(from_id, safe='')}/rename",
             json={"to_id": to_id},
             headers=headers,
         )
@@ -667,14 +669,14 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertEqual(rename_payload["from_id"], from_id)
         self.assertEqual(rename_payload["to_id"], to_id)
 
-        map_resp = self.client.get("/api/backtest/strategy-renames", headers=headers)
+        map_resp = self.client.get("/api/strategy-files/rename-map", headers=headers)
         self.assertEqual(map_resp.status_code, 200)
         self.assertEqual(map_resp.get_json()["data"]["map"].get(from_id), to_id)
 
     def test_strategy_rename_invalid_ids_return_field_specific_422(self):
         headers = self._auth_headers()
         self.client.post(
-            f"/api/backtest/strategies/{quote('策略A', safe='')}",
+            f"/api/strategy-files/{quote('策略A', safe='')}",
             json={"code": "print('demo')\n"},
             headers=headers,
         )
@@ -688,7 +690,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         for from_id, to_id, expected_message in cases:
             with self.subTest(from_id=from_id, to_id=to_id):
                 resp = self.client.post(
-                    f"/api/backtest/strategies/{quote(from_id, safe='')}/rename",
+                    f"/api/strategy-files/{quote(from_id, safe='')}/rename",
                     json={"to_id": to_id},
                     headers=headers,
                 )
@@ -700,7 +702,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
     def test_strategy_rename_mapping_upsert_uses_same_strategy_id_validation(self):
         headers = self._auth_headers()
         ok_resp = self.client.post(
-            "/api/backtest/strategy-renames",
+            "/api/strategy-files/rename-map",
             json={"from_id": "策略A", "to_id": "策略123"},
             headers=headers,
         )
@@ -714,7 +716,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         for body, expected_message in cases:
             with self.subTest(body=body):
                 resp = self.client.post(
-                    "/api/backtest/strategy-renames",
+                    "/api/strategy-files/rename-map",
                     json=body,
                     headers=headers,
                 )
@@ -726,7 +728,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
     def test_invalid_rename_map_rows_do_not_break_strategy_access(self):
         headers = self._auth_headers()
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "print('demo')\n"},
             headers=headers,
         )
@@ -752,29 +754,29 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
                 ("bad id", "demo", "test"),
             )
 
-        get_resp = self.client.get("/api/backtest/strategies/demo", headers=headers)
+        get_resp = self.client.get("/api/strategy-files/demo", headers=headers)
         self.assertEqual(get_resp.status_code, 200)
         self.assertEqual(get_resp.get_json()["data"]["id"], "demo")
 
     def test_strategy_rename_chain_is_compressed(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "print('demo')\n"},
             headers=self._auth_headers(),
         )
         self.client.post(
-            "/api/backtest/strategies/demo/rename",
+            "/api/strategy-files/demo/rename",
             json={"to_id": "alpha"},
             headers=self._auth_headers(),
         )
         second = self.client.post(
-            "/api/backtest/strategies/alpha/rename",
+            "/api/strategy-files/alpha/rename",
             json={"to_id": "beta"},
             headers=self._auth_headers(),
         )
         self.assertEqual(second.status_code, 200)
 
-        map_resp = self.client.get("/api/backtest/strategy-renames", headers=self._auth_headers())
+        map_resp = self.client.get("/api/strategy-files/rename-map", headers=self._auth_headers())
         mapping = map_resp.get_json()["data"]["map"]
         self.assertEqual(mapping.get("demo"), "beta")
         self.assertEqual(mapping.get("alpha"), "beta")
@@ -782,17 +784,17 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_strategy_rename_repeat_request_is_idempotent(self):
         self.client.post(
-            "/api/backtest/strategies/alpha",
+            "/api/strategy-files/alpha",
             json={"code": "print('alpha')\n"},
             headers=self._auth_headers(),
         )
         first = self.client.post(
-            "/api/backtest/strategies/alpha/rename",
+            "/api/strategy-files/alpha/rename",
             json={"to_id": "beta"},
             headers=self._auth_headers(),
         )
         second = self.client.post(
-            "/api/backtest/strategies/alpha/rename",
+            "/api/strategy-files/alpha/rename",
             json={"to_id": "beta"},
             headers=self._auth_headers(),
         )
@@ -802,7 +804,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         self.assertTrue(second_payload["ok"])
         self.assertIn("noop", second_payload["data"]["warning"])
 
-        map_resp = self.client.get("/api/backtest/strategy-renames", headers=self._auth_headers())
+        map_resp = self.client.get("/api/strategy-files/rename-map", headers=self._auth_headers())
         mapping = map_resp.get_json()["data"]["map"]
         self.assertEqual(mapping.get("alpha"), "beta")
 
@@ -812,7 +814,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
         def _post_mapping(from_id: str, to_id: str) -> int:
             with self.app.test_client() as client:
                 response = client.post(
-                    "/api/backtest/strategy-renames",
+                    "/api/strategy-files/rename-map",
                     json={"from_id": from_id, "to_id": to_id},
                     headers=headers,
                 )
@@ -826,7 +828,7 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
             statuses = [future.result(timeout=5) for future in futures]
         self.assertTrue(all(status == 200 for status in statuses))
 
-        map_resp = self.client.get("/api/backtest/strategy-renames", headers=headers)
+        map_resp = self.client.get("/api/strategy-files/rename-map", headers=headers)
         self.assertEqual(map_resp.status_code, 200)
         mapping = map_resp.get_json()["data"]["map"]
         self.assertEqual(mapping.get("legacy_demo"), "beta")
@@ -835,12 +837,12 @@ class BacktestStrategiesApiTestCase(unittest.TestCase):
 
     def test_strategy_rename_same_id_returns_noop_success(self):
         self.client.post(
-            "/api/backtest/strategies/demo",
+            "/api/strategy-files/demo",
             json={"code": "print('demo')\n"},
             headers=self._auth_headers(),
         )
         resp = self.client.post(
-            "/api/backtest/strategies/demo/rename",
+            "/api/strategy-files/demo/rename",
             json={"to_id": "demo"},
             headers=self._auth_headers(),
         )

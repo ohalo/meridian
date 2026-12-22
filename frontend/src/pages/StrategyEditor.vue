@@ -256,7 +256,8 @@ import ResizableSidePanel from '@/components/ResizableSidePanel.vue';
 import CommandBar from '@/components/workbench/CommandBar.vue';
 import StatusBar from '@/components/workbench/StatusBar.vue';
 import ConsolePanel from '@/components/workbench/ConsolePanel.vue';
-import { getStrategy, saveStrategy, renameStrategy, compileStrategy, runBacktest, getLog, cancelJob } from '@/api/backtest';
+import { compileStrategy, getStrategy, renameStrategy, saveStrategy } from '@/api/strategyFiles';
+import { cancelJob, getLog, runBacktest } from '@/api/runs';
 import { getUnified, listStrategies, saveUnifiedCode, compileUnified, runUnified, renameUnified } from '@/api/strategies';
 // [白名单·新方法] 降级 batch 回执跟踪条唯一进度来源（GET /api/batch/progress，
 // 全站批量队列共享状态）——请求串单一来源在 api 层，页面禁自拼 URL
@@ -1357,7 +1358,7 @@ export default {
     },
     // [白名单·新方法] 取消任务（仅统一回执 cancellable=true 渲染的钮可达）：
     // 后端 runner.request_job_cancel 内部实现已在、HTTP 面待暴露——未暴露时
-    // 404 由 toast 原样呈现（诚实失败，见 api/backtest.js cancelJob 注）
+    // 404 由 toast 原样呈现（诚实失败，见 api/runs.js cancelJob 注）
     async cancelLastRun() {
       if (!this.lastRunId || this.cancelling) {
         return;

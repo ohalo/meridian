@@ -147,7 +147,7 @@ def job_strategy_uuid(job_dir, db_config_dict: dict | None = None) -> str | None
     """job 目录 → 登记表 uuid（job_meta.strategy_id → workspace_file 反查）。
 
     job_meta 缺失/无 strategy_id/未登记/登记表库不可用 → None（不抛）。
-    backtest_api /jobs/<id>/result 与 sources._resolve_job 共用。
+    runs_api /<job_id>/result 与 sources._resolve_job 共用。
     """
     meta = _load_json_dict(Path(str(job_dir)) / "job_meta.json") or {}
     return _job_strategy_uuid(meta, db_config_dict)

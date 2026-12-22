@@ -1,8 +1,8 @@
 /* global describe, it, expect, vi, beforeEach, afterEach */
 import { mount } from '@vue/test-utils';
 import BacktestHistory from '@/components/BacktestHistory.vue';
-import { listStrategies, getResult, getLog, deleteJob } from '@/api/backtest';
-import { listRuns } from '@/api/runs';
+import { deleteJob, getLog, getResult, listRuns } from '@/api/runs';
+import { listStrategies } from '@/api/strategyFiles';
 
 vi.mock('chart.js/auto', () => {
   return {
@@ -20,12 +20,9 @@ vi.mock('chart.js/auto', () => {
 // 旧端点面（listStrategyJobs/getJob）已从本页数据路径退役——取数链唯一
 // @/api/runs listRuns。deleteJob 例外回归（协调者裁定：旧页删除能力不得在新
 // 中心消失）：详情面板 job 终态行两步内联确认后调 deleteJob(job_id)。
-vi.mock('@/api/backtest', () => {
+vi.mock('@/api/strategyFiles', () => {
   return {
     listStrategies: vi.fn(),
-    getResult: vi.fn(),
-    getLog: vi.fn(),
-    deleteJob: vi.fn(),
     fetchStrategyRenameMap: vi.fn()
   };
 });
@@ -33,7 +30,10 @@ vi.mock('@/api/backtest', () => {
 vi.mock('@/api/runs', () => {
   return {
     listRuns: vi.fn(),
-    getRunNeighbors: vi.fn()
+    getRunNeighbors: vi.fn(),
+    getResult: vi.fn(),
+    getLog: vi.fn(),
+    deleteJob: vi.fn()
   };
 });
 

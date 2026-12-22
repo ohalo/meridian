@@ -157,7 +157,7 @@ import {
   listStrategies,
   saveStrategy,
   getStrategy,
-} from '@/api/backtest';
+} from '@/api/strategyFiles';
 import {
   getLocalStrategyIds,
   mergeLocalStrategyId,

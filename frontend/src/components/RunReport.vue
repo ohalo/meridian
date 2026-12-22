@@ -190,7 +190,7 @@
 <script>
 import * as echarts from 'echarts';
 // 统一登记表端点（规格 §2 报告侧收尾）：代码 tab 取码走 GET /api/strategies/<uuid>
-// （旧工作台端点 /api/backtest/strategies/<stem> 退役——jq 语料报告由此首次可见代码）
+// （旧工作台端点 /api/strategy-files/<stem> 退役——jq 语料报告由此首次可见代码）
 import { getStrategy } from '@/api/strategies';
 import { toCsv, downloadCsv } from '@/lib/exportCsv';
 import PerfTab from '@/components/report/PerfTab.vue';

@@ -19,7 +19,7 @@
 // 代码 tab no_uuid 显式提示。前端零特判（键在则用、null 则落现状）。
 import axiosInstance from '@/utils/axios';
 import { getRunReport } from './batch';
-import { getJob, getResult } from './backtest';
+import { getJob, getResult } from './runs';
 import { getAccount, getEquity, getTrades, getPositions } from './paper';
 import { returnToPctPoints } from '@/lib/returnUnits';
 

@@ -143,7 +143,7 @@ def api_list():
 @auth_required
 @_guard_500
 def api_create():
-    # 写端点 admin 门槛（与 backtest_api save/run/compile 同款）：创建即
+    # 写端点 admin 门槛（与 runs_api/strategy_files_api 写端点同款）：创建即
     # 写入可执行策略代码（工作台落盘 + 登记）
     if not bool(getattr(g, "is_admin", False)):
         return _error(403, "admin role required")
@@ -276,7 +276,8 @@ def api_detail(strategy_id: str):
 # ---------------------------------------------------------------------------
 # 统一写端点（统一策略子系统规格 §1：code / compile / run）——全走
 # app.strategies_engines REGISTRY 分发，本层零 engine 字面量分支。
-# 旧端点（/api/backtest/*、/api/batch/*、本文件既有路由）全部保留不动。
+# 既有端点（/api/runs/*、/api/strategy-files/*、/api/batch/*、
+# 本文件既有路由）全部保留不动。
 # ---------------------------------------------------------------------------
 
 # 镜像行拦截消息（规格红线①：用户改动会被 paper 重物化覆盖）
@@ -358,7 +359,7 @@ def api_compile_strategy_unified(strategy_id: str):
     物化包装体语法检查无害）——红线①只禁编辑/运行。
     """
     # 写端点 admin 门槛：compile 拉起子进程执行解析用户代码（与旧
-    # /api/backtest/strategies/<id>/compile 同信任级）
+    # /api/strategy-files/<id>/compile 同信任级）
     if not bool(getattr(g, "is_admin", False)):
         return _error(403, "admin role required")
     data = request.get_json(silent=True) or {}
@@ -404,7 +405,7 @@ def api_run_strategy_unified(strategy_id: str):
     镜像行 403（红线①：不可运行）。
     """
     # 写端点 admin 门槛：run 直接拉起用户策略代码的子进程（与旧
-    # /api/backtest/run、/api/batch/* 执行类端点同款）
+    # /api/runs、/api/batch/* 执行类端点同款）
     if not bool(getattr(g, "is_admin", False)):
         return _error(403, "admin role required")
     data = request.get_json(silent=True) or {}

@@ -6,7 +6,8 @@ from .config import CONFIG, ensure_app_secret_key
 
 def create_app(config_name):
     from .api.login_api import bp_login
-    from .api.backtest_api import bp_backtest
+    from .api.runs_api import bp_runs
+    from .api.strategy_files_api import bp_strategy_files
     from .api.research_api import bp_research
     from .api.system_api import bp_system
     from .api.market_data_api import bp_market_data
@@ -34,7 +35,8 @@ def create_app(config_name):
     ensure_app_secret_key(app)
 
     app.register_blueprint(bp_login)
-    app.register_blueprint(bp_backtest)
+    app.register_blueprint(bp_runs)
+    app.register_blueprint(bp_strategy_files)
     app.register_blueprint(bp_research)
     app.register_blueprint(bp_system)
     app.register_blueprint(bp_market_data)

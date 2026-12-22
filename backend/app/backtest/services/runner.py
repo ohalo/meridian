@@ -27,7 +27,7 @@ from app.database import DatabaseConnection, get_db_connection
 _STRATEGY_ID_PATTERN = re.compile(r"^[A-Za-z0-9._\-\u4E00-\u9FFF]+$")
 _STRATEGY_ID_MAX_LENGTH = 128
 _JOB_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
-# benchmark 白名单（全仓规范定义，backtest_api / wrapper_gen / paper 引用）：
+# benchmark 白名单（全仓规范定义，runs_api / wrapper_gen / paper 引用）：
 # 值被 f-string 裸插进 rqalpha config.yml，含换行/引号即可注入任意 YAML
 # 键——只放行指数代码字符集（如 000300.XSHG / IXIC）。尾部锚用 \Z 而非 $：
 # Python `$` 还匹配「末尾换行之前」，"000300.XSHG\n" 会漏过；\Z 才是

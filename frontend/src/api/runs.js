@@ -1,7 +1,9 @@
 import axiosInstance from '@/utils/axios';
 
-// 统一运行史中心契约（规格 2026-12-19-unified-strategy-subsystem.md §5.1）。
-// GET /api/backtest/runs?strategy_id=&status=&limit=&offset=&anchor=<source:id>
+// 运行（runs）契约——后端 /api/runs/*（app/api/runs_api.py）。
+//
+// 统一运行史中心（规格 2026-12-19-unified-strategy-subsystem.md §5.1）：
+// GET /api/runs?strategy_id=&status=&limit=&offset=&anchor=<source:id>
 // 行契约：{source:'job'|'batch', id, job_id, strategy_id, strategy_uuid, name, engine,
 //   status(queued|running|success|failed|cancelled|no_trade), created_at(epoch 秒),
 //   run_seconds, metrics, report_path}
@@ -13,8 +15,12 @@ import axiosInstance from '@/utils/axios';
 // 头/尾真边界）→ true；未命中（如索引已清理的旧 run）→ false 且 prev/next
 // 皆 null（不 404）；非 anchor 请求无此键（零噪音）。
 // 去重纪律（后端保证）：job_id ∈ batch_runs 的 runs_index 条目已弃文件侧取 DB 侧。
+//
+// 单次运行（job_id 维度）：POST /api/runs 创建、GET /api/runs/<id>
+// {/progress,/result,/log}、POST /api/runs/<id>/cancel、DELETE /api/runs/<id>、
+// GET /api/runs/strategy/<id>（同策略历史）。
 
-const RUNS_PREFIX = '/api/backtest/runs';
+const RUNS_PREFIX = '/api/runs';
 
 export function listRuns(params = {}) {
   return axiosInstance
@@ -33,5 +39,51 @@ export function listRuns(params = {}) {
 export function getRunNeighbors(anchor, params = {}) {
   return axiosInstance
     .get(RUNS_PREFIX, { params: { ...params, anchor, near: 1 } })
+    .then((res) => res.data);
+}
+
+// 提交一次回测（异步拉起 rqalpha 子进程）。回执 {job_id}——指纹命中幂等窗
+// 时返回既有 job_id（同参重跑不重复起进程）。admin 门槛（执行用户代码）。
+export function runBacktest(params) {
+  return axiosInstance
+    .post(RUNS_PREFIX, params)
+    .then((res) => res.data);
+}
+
+export function getJob(jobId) {
+  return axiosInstance
+    .get(`${RUNS_PREFIX}/${encodeURIComponent(jobId)}`)
+    .then((res) => res.data);
+}
+
+export function listStrategyJobs(strategyId, params = {}) {
+  return axiosInstance
+    .get(`${RUNS_PREFIX}/strategy/${encodeURIComponent(strategyId)}`, { params })
+    .then((res) => res.data);
+}
+
+export function getResult(jobId, params = {}) {
+  return axiosInstance
+    .get(`${RUNS_PREFIX}/${encodeURIComponent(jobId)}/result`, { params })
+    .then((res) => res.data);
+}
+
+export function getLog(jobId) {
+  return axiosInstance
+    .get(`${RUNS_PREFIX}/${encodeURIComponent(jobId)}/log`)
+    .then((res) => res.data);
+}
+
+// 取消在跑任务（统一 run 回执 cancellable 门控钮专用）：落取消旗标，
+// QUEUED 起跑前即被判取消，RUNNING 中的 rqalpha 子进程收 SIGTERM。
+export function cancelJob(jobId) {
+  return axiosInstance
+    .post(`${RUNS_PREFIX}/${encodeURIComponent(jobId)}/cancel`)
+    .then((res) => res.data);
+}
+
+export function deleteJob(jobId) {
+  return axiosInstance
+    .delete(`${RUNS_PREFIX}/${encodeURIComponent(jobId)}`)
     .then((res) => res.data);
 }

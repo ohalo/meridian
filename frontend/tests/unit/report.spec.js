@@ -4,11 +4,11 @@
 // 不真发请求；returnUnits 用真实实现（fmtPctPoints 的 B1 语义要钉住）。
 import { fetchReport } from '@/api/report';
 import { getRunReport } from '@/api/batch';
-import { getJob, getResult } from '@/api/backtest';
+import { getJob, getResult } from '@/api/runs';
 import { getAccount, getEquity, getTrades, getPositions } from '@/api/paper';
 
 vi.mock('@/api/batch', () => ({ getRunReport: vi.fn() }));
-vi.mock('@/api/backtest', () => ({ getJob: vi.fn(), getResult: vi.fn() }));
+vi.mock('@/api/runs', () => ({ getJob: vi.fn(), getResult: vi.fn() }));
 vi.mock('@/api/paper', () => ({
   getAccount: vi.fn(),
   getEquity: vi.fn(),

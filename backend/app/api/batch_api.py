@@ -285,7 +285,7 @@ def api_get_run(run_id: str):
 @auth_required
 def api_run_strategy(strategy_id: str):
     """单个策略立即回测（后台执行）。"""
-    # 执行已登记策略代码（后台子进程）——与 backtest_api save/run 同门槛
+    # 执行已登记策略代码（后台子进程）——与 runs_api/strategy_files_api 写端点同门槛
     if not bool(getattr(g, "is_admin", False)):
         return _error(403, "admin role required")
     try:

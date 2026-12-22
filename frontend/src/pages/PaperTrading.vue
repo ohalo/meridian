@@ -288,7 +288,7 @@ import {
   listAccounts, createAccount, deleteAccount,
   pauseAccount, resumeAccount, runAccount, getTrades
 } from '@/api/paper';
-import { listStrategies } from '@/api/backtest';
+import { listStrategies } from '@/api/strategyFiles';
 import { getStrategy as getRegistryStrategy } from '@/api/strategies';
 import { normalizeStrategyList } from '@/utils/strategyNormalize';
 // W1-5 白名单增改①：舰队 KPI 带组件（本地聚合，零 API）

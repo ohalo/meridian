@@ -39,9 +39,12 @@ curl -X POST "http://127.0.0.1:54321/api/login" \
   -d "mobile=admin&password=pass123456"
 ```
 
-## Backtest API (RQAlpha MVP1)
+## 回测 API（RQAlpha）
 
-Base URL: `http://127.0.0.1:54321/api/backtest`
+两个前缀，按域划分（策略代码文件 ≠ 一次运行）：
+
+- 策略代码文件：Base URL `http://127.0.0.1:54321/api/strategy-files`
+- 回测运行：Base URL `http://127.0.0.1:54321/api/runs`
 
 默认（`AUTH_ENABLED=false`）无需鉴权头；`AUTH_ENABLED=true` 时除
 `/api/login` 外，所有回测接口都需要请求头：`Authorization: <token>`。
@@ -49,7 +52,7 @@ Base URL: `http://127.0.0.1:54321/api/backtest`
 ### 1) 获取策略列表
 
 ```bash
-curl -X GET "http://127.0.0.1:54321/api/backtest/strategies" \
+curl -X GET "http://127.0.0.1:54321/api/strategy-files" \
   -H "Authorization: <token>"
 ```
 
@@ -62,7 +65,7 @@ curl -X GET "http://127.0.0.1:54321/api/backtest/strategies" \
 带查询参数示例：
 
 ```bash
-curl -X GET "http://127.0.0.1:54321/api/backtest/strategies?q=demo&limit=20&offset=0" \
+curl -X GET "http://127.0.0.1:54321/api/strategy-files?q=demo&limit=20&offset=0" \
   -H "Authorization: <token>"
 ```
 
@@ -96,7 +99,7 @@ curl -X GET "http://127.0.0.1:54321/api/backtest/strategies?q=demo&limit=20&offs
 ### 2) 保存策略
 
 ```bash
-curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo" \
+curl -X POST "http://127.0.0.1:54321/api/strategy-files/demo" \
   -H "Authorization: <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -106,7 +109,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo" \
 
 ### 2.1) 策略改名（后端事务 + 幂等）
 
-接口：`POST /api/backtest/strategies/{from_id}/rename`
+接口：`POST /api/strategy-files/{from_id}/rename`
 
 请求体：
 
@@ -120,7 +123,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo" \
 示例：
 
 ```bash
-curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/rename" \
+curl -X POST "http://127.0.0.1:54321/api/strategy-files/demo/rename" \
   -H "Authorization: <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -153,9 +156,9 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/rename" \
 
 ### 2.2) 策略改名映射（兼容前端历史路径）
 
-获取映射：`GET /api/backtest/strategy-renames`
+获取映射：`GET /api/strategy-files/rename-map`
 
-写入映射：`POST /api/backtest/strategy-renames`
+写入映射：`POST /api/strategy-files/rename-map`
 
 写入请求体：
 
@@ -182,7 +185,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/rename" \
 
 ### 3) 策略编译调试
 
-接口：`POST /api/backtest/strategies/{id}/compile`
+接口：`POST /api/strategy-files/{id}/compile`
 
 - 鉴权：需要 `Authorization: <token>` 且 `is_admin=true`，否则返回 `403 FORBIDDEN`
   （默认 `AUTH_ENABLED=false` 时自动以本地管理员放行，该门槛仅在
@@ -194,7 +197,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/rename" \
 示例（使用已保存代码）：
 
 ```bash
-curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/compile" \
+curl -X POST "http://127.0.0.1:54321/api/strategy-files/demo/compile" \
   -H "Authorization: <token>" \
   -H "Content-Type: application/json" \
   -d '{}'
@@ -203,7 +206,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/compile" \
 示例（临时代码调试，不落库）：
 
 ```bash
-curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/compile" \
+curl -X POST "http://127.0.0.1:54321/api/strategy-files/demo/compile" \
   -H "Authorization: <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -251,7 +254,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/strategies/demo/compile" \
 ### 4) 获取策略回测历史
 
 ```bash
-curl -X GET "http://127.0.0.1:54321/api/backtest/strategies/demo/jobs?limit=20&offset=0" \
+curl -X GET "http://127.0.0.1:54321/api/runs/strategy/demo?limit=20&offset=0" \
   -H "Authorization: <token>"
 ```
 
@@ -292,10 +295,10 @@ curl -X GET "http://127.0.0.1:54321/api/backtest/strategies/demo/jobs?limit=20&o
 
 ### 4.1) 删除单个回测任务
 
-接口：`DELETE /api/backtest/jobs/{job_id}`
+接口：`DELETE /api/runs/{job_id}`
 
 ```bash
-curl -X DELETE "http://127.0.0.1:54321/api/backtest/jobs/<job_id>" \
+curl -X DELETE "http://127.0.0.1:54321/api/runs/<job_id>" \
   -H "Authorization: <token>"
 ```
 
@@ -315,10 +318,10 @@ curl -X DELETE "http://127.0.0.1:54321/api/backtest/jobs/<job_id>" \
 
 ### 4.2) 删除策略
 
-接口：`DELETE /api/backtest/strategies/{strategy_id}`
+接口：`DELETE /api/strategy-files/{strategy_id}`
 
 - 默认（不带 `cascade`）：若存在关联任务，返回 `409 CONFLICT`，并在 `data.job_ids` 返回阻塞删除的任务 ID 列表
-- 级联删除：`DELETE /api/backtest/strategies/{strategy_id}?cascade=true`
+- 级联删除：`DELETE /api/strategy-files/{strategy_id}?cascade=true`
   - 删除该策略（含别名映射到该 canonical id）的历史任务
   - 删除策略代码文件
   - 清理 rename map 中与该策略相关的旧映射
@@ -338,7 +341,7 @@ curl -X DELETE "http://127.0.0.1:54321/api/backtest/jobs/<job_id>" \
 ### 5) 提交回测
 
 ```bash
-curl -X POST "http://127.0.0.1:54321/api/backtest/run" \
+curl -X POST "http://127.0.0.1:54321/api/runs" \
   -H "Authorization: <token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -375,7 +378,7 @@ curl -X POST "http://127.0.0.1:54321/api/backtest/run" \
 ### 6) 轮询状态
 
 ```bash
-curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>" \
+curl "http://127.0.0.1:54321/api/runs/<job_id>" \
   -H "Authorization: <token>"
 ```
 
@@ -406,14 +409,14 @@ curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>" \
 仅在 `FINISHED` 后可用：
 
 ```bash
-curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/result" \
+curl "http://127.0.0.1:54321/api/runs/<job_id>/result" \
   -H "Authorization: <token>"
 ```
 
 可选分页参数（用于大体量 `trades`）：
 
 ```bash
-curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/result?page=1&page_size=100" \
+curl "http://127.0.0.1:54321/api/runs/<job_id>/result?page=1&page_size=100" \
   -H "Authorization: <token>"
 ```
 
@@ -435,16 +438,16 @@ curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/result?page=1&page_size=
 ### 8) 获取运行日志
 
 ```bash
-curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/log" \
+curl "http://127.0.0.1:54321/api/runs/<job_id>/log" \
   -H "Authorization: <token>"
 ```
 
 支持增量读取：
 
 ```bash
-curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/log?offset=1024" \
+curl "http://127.0.0.1:54321/api/runs/<job_id>/log?offset=1024" \
   -H "Authorization: <token>"
-curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/log?tail=4096" \
+curl "http://127.0.0.1:54321/api/runs/<job_id>/log?tail=4096" \
   -H "Authorization: <token>"
 ```
 
@@ -457,11 +460,11 @@ curl "http://127.0.0.1:54321/api/backtest/jobs/<job_id>/log?tail=4096" \
 
 ### 9) 兼容约定（前端）
 
-- `/api/backtest/strategies`：推荐返回 `{ "strategies": [...] }`
-- `/api/backtest/strategies/{id}`：推荐返回 `{ "code": "..." }` 或包含 `code` 字段的对象
-- `/api/backtest/run`：必须返回 `job_id`（或 `jobId`）
-- `/api/backtest/jobs/{job_id}/result`：任务未完成返回 `409`，前端会继续轮询
-- `/api/backtest/jobs/{job_id}/log`：支持纯文本或 JSON（含 `log`/`content`）
+- `/api/strategy-files`：推荐返回 `{ "strategies": [...] }`
+- `/api/strategy-files/{id}`：推荐返回 `{ "code": "..." }` 或包含 `code` 字段的对象
+- `/api/runs`：必须返回 `job_id`（或 `jobId`）
+- `/api/runs/{job_id}/result`：任务未完成返回 `409`，前端会继续轮询
+- `/api/runs/{job_id}/log`：支持纯文本或 JSON（含 `log`/`content`）
 
 ## 统一错误响应
 

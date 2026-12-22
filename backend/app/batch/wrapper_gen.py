@@ -3,7 +3,7 @@
 
 job 目录布局与现有回测任务体系一致（runs/<date>/<job_id>/），并写
 runs_index/<job_id>.json + status.json + job_meta.json，使现有
-GET /api/backtest/jobs/<id>/result 与前端 BacktestResult 详情页直接可用。
+GET /api/runs/<id>/result 与前端 BacktestResult 详情页直接可用。
 """
 from __future__ import annotations
 

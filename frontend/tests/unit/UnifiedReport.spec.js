@@ -27,8 +27,7 @@ vi.mock('@/api/report', () => ({
     paper: { to: '/paper', label: '← 模拟实盘' },
   },
 }));
-vi.mock('@/api/backtest', () => ({ getLog: vi.fn() }));
-vi.mock('@/api/runs', () => ({ getRunNeighbors: vi.fn() }));
+vi.mock('@/api/runs', () => ({ getLog: vi.fn(), getRunNeighbors: vi.fn() }));
 
 function deferred() {
   let resolve;

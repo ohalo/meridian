@@ -174,7 +174,7 @@ class BatchApiPathContainmentTestCase(BatchApiTestCase):
 
 class BatchApiAdminGateTestCase(BatchApiTestCase):
     """执行控制端点 admin 门槛：run/rerun/start/stop 均需 admin
-    （403 + "admin role required"，与 backtest_api save/run 同款）；
+    （403 + "admin role required"，与 runs_api/strategy_files_api 写端点同款）；
     门槛先于一切业务逻辑——零副作用以 service 方法未被触达为证。
     补批（打磨批 A/B）：scan（语料扫描 = 文件系统遍历 + 登记写入）
     同门槛收编。"""

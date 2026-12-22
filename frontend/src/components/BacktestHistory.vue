@@ -514,8 +514,8 @@
 <script>
 import JobStatusBand from '@/components/backtest/JobStatusBand.vue';
 import Chart from 'chart.js/auto';
-import { listStrategies, getResult, getLog, deleteJob } from '@/api/backtest';
-import { listRuns } from '@/api/runs';
+import { deleteJob, getLog, getResult, listRuns } from '@/api/runs';
+import { listStrategies } from '@/api/strategyFiles';
 import {
   getStrategyRenameMap,
   resolveCurrentStrategyId,
@@ -527,7 +527,7 @@ import {
 import { returnToPctPoints } from '@/lib/returnUnits';
 
 /* 统一运行史中心（规格 2026-12-19-unified-strategy-subsystem.md §5.2，H2 能力波）。
-   数据路径整体切到统一端点 GET /api/backtest/runs（api/runs.js listRuns）：
+   数据路径整体切到统一端点 GET /api/runs（api/runs.js listRuns）：
    - 双模态：无 ?strategy_id = 档案模式（全库两源时间线，batch 链 run 首次入列）；
      ?strategy_id = 策略上下文模式（上下文条 + 汇总带/列表限定该策略）。
    - 退役（本页数据路径重建，旧端点函数本身保留他处在用）：

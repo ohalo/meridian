@@ -9,7 +9,7 @@ param_schema。
 **包裹既有链，不重写执行逻辑**（规格红线）：
 - rqalpha：save/load=`backtest.services.runner.save_strategy/load_strategy`；
   compile=`runner.compile_strategy_debug`（现 worker 沙箱）；run=直通
-  `api/backtest_api.api_run_backtest` 视图（嵌套 request context 直调——
+  `api/runs_api.api_run_backtest` 视图（嵌套 request context 直调——
   指纹去重/幂等窗/job 链产物/可取消语义全部由旧端点承担，本层只做回执
   整形与错误语义转换，零逻辑复制）。
 - jq：resolve=`batch.registry.resolve_source/_load_batch_source`；
@@ -173,7 +173,7 @@ def history_view_for(row: dict) -> str:
 RUN_PARAM_KEYS = ("start_date", "end_date", "cash", "benchmark", "frequency")
 
 # 运行参数表单元数据（param_schema 返回值来源；副本下发防调用方改常量）。
-# rqalpha 默认值对齐旧端点 _validate_run_request（backtest_api.py：
+# rqalpha 默认值对齐运行端点 _validate_run_request（runs_api.py：
 # cash=100000 / benchmark=000300.XSHG / frequency=1d）；frequency options
 # 反映默认允许集（部署可用 BACKTEST_ALLOWED_FREQUENCIES 放宽，服务端校验
 # 为准，表单仅提示）。
@@ -205,7 +205,7 @@ _JQ_PARAM_SCHEMA = (
 
 
 def _compile_timeout_seconds() -> int:
-    """编译超时（对齐 backtest_api._compile_timeout_seconds：config
+    """编译超时（对齐 strategy_files_api._compile_timeout_seconds：config
     BACKTEST_COMPILE_TIMEOUT，缺省 10s）。无 Flask 上下文（脚本/测试直调）
     回落默认值。"""
     from flask import current_app, has_app_context
@@ -310,7 +310,7 @@ class RqalphaWorkspaceAdapter(EngineAdapter):
         return result
 
     def submit_run(self, row: dict, params: dict) -> dict:
-        """直通 POST /api/backtest/run 语义：嵌套 request context 内直调
+        """直通 POST /api/runs 语义：嵌套 request context 内直调
         旧端点视图函数 api_run_backtest——执行编排零复制（指纹去重/幂等窗/
         job 产物链/取消支持全由旧端点承担），本方法只做：
         ①入参整形（strategy_id=登记表 ref_id + 运行参数白名单透传）；
@@ -321,7 +321,7 @@ class RqalphaWorkspaceAdapter(EngineAdapter):
         """
         from flask import current_app, has_request_context, \
             request as flask_request
-        from app.api.backtest_api import api_run_backtest
+        from app.api.runs_api import api_run_backtest
 
         body = {"strategy_id": row["ref_id"]}
         body.update({k: params[k] for k in RUN_PARAM_KEYS if k in params})
@@ -331,7 +331,7 @@ class RqalphaWorkspaceAdapter(EngineAdapter):
             if auth:
                 headers["Authorization"] = auth
         with current_app.test_request_context(
-                "/api/backtest/run", method="POST", json=body,
+                "/api/runs", method="POST", json=body,
                 headers=headers):
             outcome = api_run_backtest()
         response, status = outcome if isinstance(outcome, tuple) \
@@ -352,12 +352,12 @@ class RqalphaWorkspaceAdapter(EngineAdapter):
         return {"mode": "job",
                 "job_id": str(job_id),
                 "report_path": f"/reports/job/{job_id}",
-                "progress_path": f"/api/backtest/jobs/{job_id}/progress",
+                "progress_path": f"/api/runs/{job_id}/progress",
                 "cancellable": True}
 
     def rename(self, row: dict, new_name: str) -> dict:
         """workspace 行改名（三审 I2）：包裹既有 runner.rename_strategy 底层
-        ——与旧端点 POST /api/backtest/strategies/<from>/rename 同一实现
+        ——与文件端点 POST /api/strategy-files/<from>/rename 同一实现
         （文件改名 + backtest_meta 别名映射，旧 stem 仍可解析；冲突/环/
         非法名分别抛 Conflict/Cycle/ValueError，端点层映射 409/409/400）。
 

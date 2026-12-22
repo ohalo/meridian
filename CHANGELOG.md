@@ -6,8 +6,35 @@
   后端服务而非只有回测）、根 `script/` 并入 `scripts/`（此前两个名字只差一个 s）、
   `images/`→`docs/assets/`、`docs/superpowers/`→`docs/archive/`。compose 构建
   上下文、CI、`.gitignore`、`deploy/deploy.sh` 改动范围规则（`backend/*`）、
-  文档与代码注释同批改；`app/backtest/`（领域包）、`/api/backtest/*`（路由）、
-  `BACKTEST_*`（配置契约，repo 外 vibe-trading MCP 也在用）本轮不改，见 README。
+  文档与代码注释同批改；`app/backtest/`（领域包）、`BACKTEST_*`（配置契约，
+  repo 外 vibe-trading MCP 也在用）本轮不改，见 README；`/api/backtest/*` 路由
+  改名见下条。
+
+- **路由改名：拆掉 `/api/backtest` 杂物抽屉**：这一个前缀下混着「策略代码文件」
+  与「一次运行」两个域（`/api/backtest/strategies/<id>/jobs` 这种路径就是两个域
+  交叉的产物），且与已改名的 `backend/` 目录撞词。按域拆成两个 blueprint，端点
+  一一对应、零行为改动：
+
+  | 旧 | 新 |
+  | --- | --- |
+  | `POST /api/backtest/run` | `POST /api/runs` |
+  | `GET /api/backtest/runs` | `GET /api/runs` |
+  | `GET /api/backtest/jobs/<id>{,/progress,/result,/log}` | `GET /api/runs/<id>{…}` |
+  | `POST /api/backtest/jobs/<id>/cancel` | `POST /api/runs/<id>/cancel` |
+  | `DELETE /api/backtest/jobs/<id>` | `DELETE /api/runs/<id>` |
+  | `GET /api/backtest/strategies/<id>/jobs` | `GET /api/runs/strategy/<id>` |
+  | `GET /api/backtest/strategies` | `GET /api/strategy-files` |
+  | `GET\|POST\|DELETE /api/backtest/strategies/<id>` | `/api/strategy-files/<id>` |
+  | `POST /api/backtest/strategies/<id>/rename` | `POST /api/strategy-files/<id>/rename` |
+  | `POST /api/backtest/strategies/<id>/compile` | `POST /api/strategy-files/<id>/compile` |
+  | `GET\|POST /api/backtest/strategy-renames` | `GET\|POST /api/strategy-files/rename-map` |
+
+  代码同形收口：`app/api/backtest_api.py` 一拆为三——`rest_helpers.py`（响应
+  信封/兜底错误处理/参数解析）、`runs_api.py`、`strategy_files_api.py`；前端
+  `api/backtest.js` 对应拆为 `api/runs.js` 与 `api/strategyFiles.js`。**旧路由
+  不保留别名**：前端旧缓存 JS 会继续打旧路由，部署后需硬刷（Cmd/Ctrl+Shift+R）。
+  `app/backtest/` 包名与 `BACKTEST_*` 配置键不动（前者是领域包，后者是 repo 外
+  MCP 在用的配置契约）。
 - **忽略规则集中**：删除 `backend/.gitignore`（工具生成的模板，含 Java/Maven/视频等无关条目且与根重复），
   有效规则并入根 `.gitignore`（新增 `*.pem`/`*.key`/`*.crt`、`*.db`/`*.log`、`.env.*` + `!.env.*.example`
   放行模板、`node_modules/` 等通用项），今后忽略策略只看根目录一处。

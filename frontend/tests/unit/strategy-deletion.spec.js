@@ -5,7 +5,8 @@
    还是后端级联，都能用它证明行为未丢。api 与改名映射全 mock，不依赖后端。 */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { deleteStrategyCascade } from '@/utils/strategyDeletion';
-import { deleteJob, deleteStrategy, listStrategyJobs } from '@/api/backtest';
+import { deleteJob, listStrategyJobs } from '@/api/runs';
+import { deleteStrategy } from '@/api/strategyFiles';
 import {
   getStrategyAliasIds,
   getStrategyRenameMap,
@@ -13,10 +14,12 @@ import {
   syncStrategyRenameMap
 } from '@/utils/strategyRenameMap';
 
-vi.mock('@/api/backtest', () => ({
+vi.mock('@/api/runs', () => ({
   deleteJob: vi.fn(),
-  deleteStrategy: vi.fn(),
   listStrategyJobs: vi.fn()
+}));
+vi.mock('@/api/strategyFiles', () => ({
+  deleteStrategy: vi.fn()
 }));
 
 vi.mock('@/utils/strategyRenameMap', () => ({
@@ -133,12 +136,12 @@ describe('deleteStrategyCascade 契约', () => {
     deleteJob.mockRejectedValue(httpError(405, { error: { message: 'Method Not Allowed' } }));
     const err405 = await deleteStrategyCascade('s1').catch((error) => error);
     expect(err405).toBeInstanceOf(Error);
-    expect(err405.message).toMatch(/后端未支持 DELETE .*jobs.*HTTP 405/);
+    expect(err405.message).toMatch(/后端未支持 DELETE .*\/api\/runs\/\{id\}.*HTTP 405/);
     expect(err405.message).toMatch(/无法执行/);
 
     listStrategyJobs.mockRejectedValue(httpError(501, {}));
     const err501 = await deleteStrategyCascade('s1').catch((error) => error);
-    expect(err501.message).toMatch(/后端接口不可用：GET .*jobs.*HTTP 501/);
+    expect(err501.message).toMatch(/后端接口不可用：GET .*\/api\/runs\/strategy\/\{id\}.*HTTP 501/);
   });
 
   it('删除策略 409 → 再清一轮并重试一次；成功即返回累计清理数', async () => {

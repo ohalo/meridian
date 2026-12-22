@@ -162,7 +162,7 @@ class PaperService:
                                           1.0, 10000.0, 100.0))
         benchmark = str(payload.get("benchmark") or "").strip() or None
         if benchmark is not None:
-            # 全仓规范白名单（与 backtest_api/wrapper_gen 同源）：benchmark
+            # 全仓规范白名单（与 runs_api/wrapper_gen 同源）：benchmark
             # 被 f-string 裸插进 config.yml，换行/引号可注入 YAML 键——
             # 建户即拒（消息为 crafted 文案不回显原值），不留到重放期
             from app.backtest.services.runner import BENCHMARK_PATTERN

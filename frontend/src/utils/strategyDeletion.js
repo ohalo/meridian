@@ -1,4 +1,5 @@
-import { deleteJob, deleteStrategy, listStrategyJobs } from '@/api/backtest';
+import { deleteJob, listStrategyJobs } from '@/api/runs';
+import { deleteStrategy } from '@/api/strategyFiles';
 import {
   getStrategyAliasIds,
   getStrategyRenameMap,
@@ -90,7 +91,7 @@ async function purgeJobsForStrategy(strategyId) {
       if (status === 404) {
         return deleted;
       }
-      const notAllowedMsg = toMethodNotAllowedMessage(error, 'GET /api/backtest/strategies/{id}/jobs');
+      const notAllowedMsg = toMethodNotAllowedMessage(error, 'GET /api/runs/strategy/{id}');
       if (notAllowedMsg) {
         throw new Error(notAllowedMsg);
       }
@@ -116,7 +117,7 @@ async function purgeJobsForStrategy(strategyId) {
         } catch (error) {
           const status = error?.response?.status;
           if (status !== 404) {
-            const notAllowedMsg = toMethodNotAllowedMessage(error, 'DELETE /api/backtest/jobs/{id}');
+            const notAllowedMsg = toMethodNotAllowedMessage(error, 'DELETE /api/runs/{id}');
             if (notAllowedMsg) {
               throw new Error(`${notAllowedMsg}，无法执行“删除策略时同步删除历史任务”`);
             }
@@ -202,7 +203,7 @@ export async function deleteStrategyCascade(strategyId) {
   try {
     await deleteStrategy(canonicalId);
   } catch (error) {
-    const deleteNotAllowedMsg = toMethodNotAllowedMessage(error, 'DELETE /api/backtest/strategies/{id}');
+    const deleteNotAllowedMsg = toMethodNotAllowedMessage(error, 'DELETE /api/strategy-files/{id}');
     if (deleteNotAllowedMsg) {
       throw new Error(`${deleteNotAllowedMsg}，请后端补齐删除策略接口`);
     }

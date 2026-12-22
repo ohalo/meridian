@@ -595,7 +595,7 @@ class StrategiesApiPathContainmentTestCase(StrategiesApiTestCase):
 
 class StrategiesApiAdminGateTestCase(StrategiesApiTestCase):
     """写端点 admin 门槛：create/import/scan/delete 均需 admin（403 +
-    "admin role required"，与 backtest_api save/run/compile 一致）；
+    "admin role required"，与 runs_api/strategy_files_api 写端点一致）；
     只读 list 对非 admin 仍开放（门槛只拦写、不拦读）。"""
 
     def setUp(self):
