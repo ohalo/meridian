@@ -21,8 +21,10 @@ runner）执行**用户可控的策略代码**。策略代码里一行
 - 键名同时含 ``INTERNAL`` 与 ``TOKEN`` 的内部服务 token
 - ``RESEARCH_NOTEBOOK_API_TOKEN`` / ``JUPYTER_TOKEN``  Notebook API token
 - ``PAPER_RUNNER_DB_CONFIG``      paper 链 DB 凭据 JSON（supervisor 在
-  脱敏**之后**重新注入，生产路径不受影响；拉黑防其余继承链把凭据
-  经 os.environ 透传给用户代码）
+                                  脱敏**之后**重新注入，生产路径不受影响；拉黑防其余继承链把凭据
+                                  经 os.environ 透传给用户代码）
+- ``PAPER_RUNNER_BATCH_DB_CONFIG`` batch 登记表 DB 凭据 JSON（同上，
+                                  supervisor 脱敏后专注入 runner 子进程）
 - ``*_PASSWORD`` 后缀兜底（如 compose 的 US_EQUITY_DB_PASSWORD）
 
 保留（默认不剔除，另有显式白名单防误伤）：PATH/HOME/LANG/TMPDIR/TZ 等
@@ -55,6 +57,7 @@ _BLOCK_KEYS = frozenset({
     # （见 supervisor._default_spawn），拉黑不影响生产路径——防的是
     # 手动 spawn / 孙进程等其余继承链经 os.environ 原样带出凭据
     "PAPER_RUNNER_DB_CONFIG",
+    "PAPER_RUNNER_BATCH_DB_CONFIG",
 })
 
 # 后缀黑名单（*_PASSWORD 兜底：DB_PASSWORD 已被前缀覆盖，此处兜住

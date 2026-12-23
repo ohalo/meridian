@@ -42,6 +42,7 @@ _SECRET_KEYS = (
     # T2-M4：paper 链凭据 JSON 入精确黑名单（supervisor 脱敏**之后**再
     # 注入，生产路径不受影响；拉黑防其余继承链经 os.environ 带出凭据）
     "PAPER_RUNNER_DB_CONFIG",
+    "PAPER_RUNNER_BATCH_DB_CONFIG",
 )
 
 _KEPT_KEYS = (

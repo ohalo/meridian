@@ -285,9 +285,13 @@ class IntradayContextShim(ContextShimBase):
 class IntradayRunner:
     def __init__(self, account_id: str, db_config_dict: dict | None = None,
                  clock=None, minute_provider=None, snapshot_provider=None,
-                 daily_provider=None, error_limit: int | None = None):
+                 daily_provider=None, error_limit: int | None = None,
+                 batch_db_config_dict: dict | None = None):
         self.account_id = str(account_id)
         self.db_config_dict = db_config_dict
+        # batch 登记表连接参数：子进程 env 脱敏剔除 DB_*，由 supervisor 经
+        # PAPER_RUNNER_BATCH_DB_CONFIG 注入（与 paper 凭据通道分离）
+        self.batch_db_config_dict = batch_db_config_dict
         self.clock = clock or RealClock()
         self._minute_provider = minute_provider
         self._snapshot_provider = snapshot_provider
@@ -415,11 +419,17 @@ class IntradayRunner:
         self.feed = RunnerFeed(self)
 
         # 策略源码 + 引擎路由（尾项 15：engine_for_account 接线）
-        self.engine = strategy_source.engine_for_account(self.account)
+        # 子进程无 Flask 上下文且 DB_* 被脱敏，batch 登记表走注入的
+        # batch_db_config_dict；未注入时保持单参调用兼容既有调用方/测试
+        batch_db_kw = ({"db_config_dict": self.batch_db_config_dict}
+                       if self.batch_db_config_dict else {})
+        self.engine = strategy_source.engine_for_account(
+            self.account, **batch_db_kw)
         if self.engine == "jq":
             self.driver = "jq"
             source_name, raw_text = \
-                strategy_source.load_runtime_source_for_account(self.account)
+                strategy_source.load_runtime_source_for_account(
+                    self.account, **batch_db_kw)
             from app.batch.jq_compat import JQRuntime, _FeedRawContext
             self.runtime = JQRuntime(raw_text, source_name=source_name)
             self.runtime.exec_strategy()
@@ -428,7 +438,7 @@ class IntradayRunner:
         else:
             self.driver = "rqalpha"
             self.strategy_code = strategy_source.load_code_for_account(
-                self.account)
+                self.account, **batch_db_kw)
             self._rq_module = self._exec_rqalpha_strategy()
 
         # 已执行调度集合（去重基线，T7 填充；T6 空表也走同一路径）
@@ -1187,7 +1197,7 @@ class RunnerPause(Exception):
 # 入口
 # ---------------------------------------------------------------------------
 
-def build_runner_app():
+def build_runner_app(batch_db_config: dict | None = None):
     """runner 子进程的最小 Flask app（current_app.config 依赖见模块 docstring）。
 
     键名已对实名核实：DB 凭据键是 DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME
@@ -1195,6 +1205,8 @@ def build_runner_app():
     dict{env: Config}，直接下标（getattr(CONFIG, env) 必 AttributeError）。
     mariadb 权威连接参数 = supervisor 注入的 PAPER_RUNNER_DB_CONFIG env
     （main() 解析后构造 db_config_dict），Flask config 键仅供同进程消费兜底。
+    batch_db_config：supervisor 注入的 batch 登记表连接参数，回填 DB_TYPE /
+    DB_* 供子进程中未显式传 config_dict 的 batch 连接兜底。
     """
     from flask import Flask
     from app.config import CONFIG, CONFIG_ENV
@@ -1215,6 +1227,11 @@ def build_runner_app():
                     "DB_USER", "DB_PASSWORD", "DB_NAME"):
         if os.environ.get(env_key):
             app.config[env_key] = os.environ[env_key]
+    if batch_db_config and batch_db_config.get("db_type") == "mariadb":
+        app.config["DB_TYPE"] = "mariadb"
+        for key in ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"):
+            if batch_db_config.get(key.lower()) is not None:
+                app.config[key] = batch_db_config[key.lower()]
     app.config["TESTING"] = True
     return app
 
@@ -1225,21 +1242,24 @@ def main(argv=None) -> int:
         description="模拟实盘盘中 runner（minute/tick 账户）")
     parser.add_argument("--account", required=True, help="paper_accounts.id")
     args = parser.parse_args(argv)
-    app = build_runner_app()
+    # pop 而非 get：解析后立即从本进程 env 移除——同进程代码经
+    # os.environ 读取、及此后 spawn 的子进程 env 继承都拿不到这份
+    # 凭据 JSON。边界（非「闭环」）：只覆盖 os.environ/env 继承面，
+    # Linux /proc/self/environ 可能仍留 exec 时快照；内存里的
+    # db_config_dict 继续用于本进程 DB 连接（职责所在）
+    raw_batch = os.environ.pop("PAPER_RUNNER_BATCH_DB_CONFIG", None)
+    batch_db_config = json.loads(raw_batch) if raw_batch else None
+    app = build_runner_app(batch_db_config=batch_db_config)
     with app.app_context():
         logging.basicConfig(
             level=logging.INFO,
             format="%(asctime)s %(levelname)s %(name)s %(message)s")
         db_config = None
-        # pop 而非 get：解析后立即从本进程 env 移除——同进程代码经
-        # os.environ 读取、及此后 spawn 的子进程 env 继承都拿不到这份
-        # 凭据 JSON。边界（非「闭环」）：只覆盖 os.environ/env 继承面，
-        # Linux /proc/self/environ 可能仍留 exec 时快照；内存里的
-        # db_config_dict 继续用于本进程 DB 连接（职责所在）
         raw = os.environ.pop("PAPER_RUNNER_DB_CONFIG", None)
         if raw:
             db_config = json.loads(raw)
-        runner = IntradayRunner(args.account, db_config_dict=db_config)
+        runner = IntradayRunner(args.account, db_config_dict=db_config,
+                                batch_db_config_dict=batch_db_config)
         summary = runner.run()
         print(json.dumps(summary, ensure_ascii=False))
         return 0 if summary["status"] in (RUNNER_EXITED, RUNNER_STOPPED) else 1

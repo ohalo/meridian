@@ -28,20 +28,24 @@ def batch_wrapper_stem(row: dict) -> str:
     return f"{BATCH_WRAPPER_PREFIX}{row['ref_id']}"
 
 
-def load_code_for_account(account: dict) -> str:
+def load_code_for_account(account: dict, db_config_dict: dict | None = None) -> str:
     """账户 dict → 策略源码文本。
 
     strategy_uuid 存在：走登记表解析——batch_strategy 返回物化包装体
     （含 JQ_MARKER，engine 分流据此走 jq_replay）；workspace_file 返回
     工作台文件内容。否则回退旧语义（load_strategy(strategy_id)）。
     解析失败统一抛 LookupError（resolve_source 契约）。
+
+    db_config_dict：无 Flask 上下文的子进程（盘中 runner）传入经凭据注入
+    通道序列化的 batch 库连接参数；不给则沿用 Flask 上下文解析。
     """
     strategy_uuid = str(account.get("strategy_uuid") or "").strip()
     if strategy_uuid:
         from app.database import get_db_connection
         from app.batch.registry import get_by_id, init_registry, resolve_source
         try:
-            with get_db_connection(db_name="batch") as db:
+            with get_db_connection(db_name="batch",
+                                   config_dict=db_config_dict) as db:
                 init_registry(db)
                 row = get_by_id(db, strategy_uuid)
                 if row is None:
@@ -61,13 +65,15 @@ def load_code_for_account(account: dict) -> str:
     return load_strategy(account["strategy_id"])
 
 
-def engine_for_account(account: dict) -> str:
+def engine_for_account(account: dict,
+                       db_config_dict: dict | None = None) -> str:
     strategy_uuid = str(account.get("strategy_uuid") or "").strip()
     if strategy_uuid:
         from app.database import get_db_connection
         from app.batch.registry import get_by_id, init_registry
         try:
-            with get_db_connection(db_name="batch") as db:
+            with get_db_connection(db_name="batch",
+                                   config_dict=db_config_dict) as db:
                 init_registry(db)
                 row = get_by_id(db, strategy_uuid)
                 if row:
@@ -80,19 +86,25 @@ def engine_for_account(account: dict) -> str:
     return "rqalpha"
 
 
-def load_runtime_source_for_account(account: dict) -> tuple[str, str]:
+def load_runtime_source_for_account(
+        account: dict,
+        db_config_dict: dict | None = None) -> tuple[str, str]:
     """盘中驱动运行时源码 → (source_name, source_text)。
 
     与 load_code_for_account 的差别：batch 登记行不物化聚宽包装体，
     直接取**聚宽原始源码**（_batch_active_source）——jq_compat.JQRuntime
     吃原始源码；workspace 行/旧 strategy_id 与 load_code_for_account 同。
+
+    db_config_dict：盘中 runner 子进程传入的 batch 库连接参数（见
+    load_code_for_account）；不给则沿用 Flask 上下文解析。
     """
     strategy_uuid = str(account.get("strategy_uuid") or "").strip()
     if strategy_uuid:
         from app.database import get_db_connection
         from app.batch.registry import get_by_id, init_registry, resolve_source
         try:
-            with get_db_connection(db_name="batch") as db:
+            with get_db_connection(db_name="batch",
+                                   config_dict=db_config_dict) as db:
                 init_registry(db)
                 row = get_by_id(db, strategy_uuid)
                 if row is None:

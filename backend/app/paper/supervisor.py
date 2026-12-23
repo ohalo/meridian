@@ -41,6 +41,7 @@ CALENDAR_BENCHMARK = "000300.XSHG"   # 交易日探测用指数（与账户 benc
 _TRADING_DAY_TTL_SEC = 300        # 交易日探测结果 TTL（见 _is_trading_day）
 
 _supervisor_db_config_dict: dict | None = None
+_supervisor_batch_db_config_dict: dict | None = None
 _supervisor_app = None
 _supervisor_lock_path: Path | None = None
 _trading_day_cache: dict = {}     # {date: (result: bool, monotonic_ts)}
@@ -135,11 +136,22 @@ def _set_status(account_id: str, status: str, message: str | None = None,
                 (account_id, moment.date().isoformat(), pid, status,
                  now_iso, now_iso, None, message))
         else:
-            db.execute(
-                """UPDATE paper_runners
-                   SET status = ?, message = ?, pid = COALESCE(?, pid)
-                   WHERE account_id = ?""",
-                (status, message, pid, account_id))
+            # 新拉起（starting + 新 pid）时刷新心跳基线，避免沿用上一轮的
+            # started_at/last_heartbeat 造成「心跳冻结、supervisor 没跑」的
+            # 假象；其余状态变更不刷新心跳，保证 90s 超时检测仍有效
+            if status == "starting" and pid is not None:
+                db.execute(
+                    """UPDATE paper_runners
+                       SET status = ?, message = ?, pid = ?,
+                           started_at = ?, last_heartbeat = ?, next_fire_at = NULL
+                       WHERE account_id = ?""",
+                    (status, message, pid, now_iso, now_iso, account_id))
+            else:
+                db.execute(
+                    """UPDATE paper_runners
+                       SET status = ?, message = ?, pid = COALESCE(?, pid)
+                       WHERE account_id = ?""",
+                    (status, message, pid, account_id))
 
 
 def _default_spawn(acct: dict) -> int:
@@ -163,6 +175,15 @@ def _default_spawn(acct: dict) -> int:
         # db_config_dict；sqlite 场景透传无害。缺此注入则 mariadb 下 runner
         # 只能拿 from_flask_config 默认值 localhost/root/空密码，必连不上。
         env["PAPER_RUNNER_DB_CONFIG"] = json.dumps(_supervisor_db_config_dict)
+    batch_cfg = _supervisor_batch_db_config_dict
+    if batch_cfg is None and _supervisor_db_config_dict and \
+            _supervisor_db_config_dict.get("db_type") == "mariadb":
+        # mariadb 下 paper 与 batch 登记表同库，兼容只注入了 paper 凭据的调用
+        batch_cfg = _supervisor_db_config_dict
+    if batch_cfg:
+        # batch 登记表（strategy_source）独立连接参数：子进程 env 脱敏剔除
+        # DB_*，不注入则 runner setup() 读不到策略登记行、永留 starting
+        env["PAPER_RUNNER_BATCH_DB_CONFIG"] = json.dumps(batch_cfg)
     with open(log_path, "a", encoding="utf-8") as log_file:
         log_file.write(f"\n==== spawn {datetime.now().isoformat()} ====\n")
         log_file.flush()
@@ -330,7 +351,8 @@ def init_intraday_supervisor():
     总开关默认关：job 注册但 tick 首行即 disabled 跳过（零副作用），
     env PAPER_INTRADAY_ENABLED=true 显式开启后才生效。
     """
-    global _supervisor_db_config_dict, _supervisor_app, _supervisor_lock_path
+    global _supervisor_db_config_dict, _supervisor_batch_db_config_dict
+    global _supervisor_app, _supervisor_lock_path
     from flask import current_app
     from app.database import DatabaseConfig
     from app.market_data.scheduler import get_scheduler
@@ -349,6 +371,8 @@ def init_intraday_supervisor():
 
     _supervisor_db_config_dict = \
         DatabaseConfig.from_flask_config("paper").to_dict()
+    _supervisor_batch_db_config_dict = \
+        DatabaseConfig.from_flask_config("batch").to_dict()
     try:
         _supervisor_app = current_app._get_current_object()
     except RuntimeError:
